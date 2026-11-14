@@ -1,0 +1,22 @@
+/* Gợi ý slide, xem trước slide, hộp thoại */
+.slide-row { display: grid; grid-template-columns: minmax(0, 1fr) 220px; gap: 16px; align-items: start; }
+.slide-thumb { aspect-ratio: 16 / 9; border: 1px solid var(--border-strong); border-left: 4px solid var(--cyan-500); border-radius: var(--r); background: #fff; padding: 10px 12px; overflow: hidden; font-size: 11px; box-shadow: 0 1px 3px rgba(11,26,48,.08); }
+.slide-thumb b { display: block; font-family: var(--font-serif); font-size: 13px; line-height: 1.25; margin-bottom: 6px; }
+.slide-thumb ul { margin: 0; padding-left: 14px; color: var(--text-2); line-height: 1.4; }
+@media (max-width: 1100px) { .slide-row { grid-template-columns: 1fr; } .slide-thumb { max-width: 260px; } }
+
+.modal-back { position: fixed; inset: 0; z-index: 50; background: rgba(7,18,35,.55); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); display: grid; place-items: center; padding: 24px; }
+.modal { width: 100%; max-width: 720px; max-height: 88vh; display: flex; flex-direction: column; background: #fff; border-radius: var(--r-lg); border: 1px solid var(--border); box-shadow: 0 24px 70px rgba(7,18,35,.45); }
+.modal-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; padding: 18px 22px; border-bottom: 1px solid var(--border); }
+.modal-head h2 { font-size: 18px; }
+.modal-docs { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; padding: 10px 22px; border-bottom: 1px solid var(--border); background: var(--surface-muted); }
+.chip-check { display: inline-flex; gap: 6px; align-items: center; font-size: 13px; }
+.modal-body { padding: 16px 22px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; min-height: 120px; }
+.modal-foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding: 14px 22px; border-top: 1px solid var(--border); }
+.sug-state { display: flex; gap: 10px; align-items: center; justify-content: center; padding: 36px 0; color: var(--text-2); }
+.sug-card { display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border: 1px solid var(--border); border-radius: var(--r-lg); opacity: .6; }
+.sug-card.on { opacity: 1; border-color: var(--accent-line); background: var(--accent-softer); }
+.sug-card > input[type=checkbox] { margin-top: 9px; accent-color: var(--teal-600); width: 16px; height: 16px; }
+.sug-bullets { margin: 6px 0 8px 36px; padding-left: 16px; color: var(--text-2); font-size: 13px; line-height: 1.5; }
+.spin { animation: spin 1s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }

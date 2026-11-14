@@ -1,0 +1,2594 @@
+{
+ "users": [
+  {
+   "id": "gv1",
+   "name": "Nguyễn Minh Anh",
+   "title": "TS.",
+   "role": "giang-vien",
+   "unit": "Khoa Kinh tế"
+  },
+  {
+   "id": "hv1",
+   "name": "Trần Hoài Nam",
+   "title": "",
+   "role": "hoc-vien",
+   "unit": "Lớp KT-K47"
+  }
+ ],
+ "courses": [
+  {
+   "id": "kt101",
+   "code": "KT101",
+   "title": "Kinh tế vi mô căn bản",
+   "audience": "Sinh viên năm nhất khối kinh tế",
+   "weeks": 9,
+   "status": "dang-soan",
+   "step": "kiem-tra",
+   "instructorId": "gv1",
+   "outcomes": [
+    {
+     "id": "KQ1",
+     "text": "Giải thích được các khái niệm nền tảng: khan hiếm, chi phí cơ hội, cung cầu."
+    },
+    {
+     "id": "KQ2",
+     "text": "Phân tích được tác động của thay đổi giá và thu nhập lên thị trường."
+    },
+    {
+     "id": "KQ3",
+     "text": "Vận dụng mô hình chi phí để ra quyết định sản xuất của doanh nghiệp."
+    },
+    {
+     "id": "KQ4",
+     "text": "Đánh giá được hiệu quả của các cấu trúc thị trường và can thiệp của nhà nước."
+    }
+   ],
+   "documents": [
+    {
+     "id": "d1",
+     "name": "Giao_trinh_Kinh_te_vi_mo_2025.pdf",
+     "kind": "pdf",
+     "sizeKb": 8420,
+     "pages": 312,
+     "uploadedAt": "2026-10-28",
+     "rightsConfirmed": true
+    },
+    {
+     "id": "d2",
+     "name": "De_cuong_chi_tiet_KT101.docx",
+     "kind": "docx",
+     "sizeKb": 186,
+     "pages": 14,
+     "uploadedAt": "2026-10-28",
+     "rightsConfirmed": true
+    },
+    {
+     "id": "d3",
+     "name": "Slide_tuan_1-9.pptx",
+     "kind": "pptx",
+     "sizeKb": 15200,
+     "pages": 214,
+     "uploadedAt": "2026-10-29",
+     "rightsConfirmed": true
+    }
+   ],
+   "lessons": [
+    {
+     "id": "kt101-b1",
+     "week": 1,
+     "title": "Nhập môn kinh tế học và sự khan hiếm",
+     "outcomeIds": [
+      "KQ1"
+     ],
+     "sourceRefs": [
+      "Giáo trình KTVM, chương 1",
+      "Slide tuần 1"
+     ],
+     "state": "co-video",
+     "aiGenerated": true,
+     "durationSec": 480,
+     "clipId": "CLIP-KT101-01",
+     "segments": [
+      {
+       "start": 0,
+       "end": 60,
+       "slideTitle": "Mục tiêu buổi học",
+       "bullets": [
+        "Hiểu khái niệm cầu và lượng cầu",
+        "Phân biệt dịch chuyển và di chuyển trên đường cầu",
+        "Xác định điểm cân bằng"
+       ],
+       "transcript": "Chào các bạn, hôm nay chúng ta tìm hiểu cung, cầu và cách thị trường đạt trạng thái cân bằng."
+      },
+      {
+       "start": 60,
+       "end": 151,
+       "slideTitle": "Quy luật cầu",
+       "bullets": [
+        "Giá tăng thì lượng cầu giảm",
+        "Các yếu tố khác không đổi (ceteris paribus)",
+        "Đường cầu dốc xuống"
+       ],
+       "transcript": "Quy luật cầu nói rằng khi giá một hàng hóa tăng, lượng cầu về hàng hóa đó giảm, nếu các yếu tố khác giữ nguyên."
+      },
+      {
+       "start": 151,
+       "end": 242,
+       "slideTitle": "Các yếu tố làm dịch chuyển đường cầu",
+       "bullets": [
+        "Thu nhập",
+        "Giá hàng hóa liên quan",
+        "Thị hiếu và kỳ vọng",
+        "Số lượng người mua"
+       ],
+       "transcript": "Khi thu nhập thay đổi, toàn bộ đường cầu dịch chuyển, chứ không phải chỉ là di chuyển dọc theo đường cầu."
+      },
+      {
+       "start": 242,
+       "end": 322,
+       "slideTitle": "Quy luật cung",
+       "bullets": [
+        "Giá tăng thì lượng cung tăng",
+        "Chi phí đầu vào và công nghệ",
+        "Đường cung dốc lên"
+       ],
+       "transcript": "Ngược lại với cầu, người bán sẵn sàng cung nhiều hơn khi giá cao hơn."
+      },
+      {
+       "start": 322,
+       "end": 420,
+       "slideTitle": "Cân bằng thị trường",
+       "bullets": [
+        "Giao điểm cung và cầu",
+        "Dư thừa và thiếu hụt",
+        "Cơ chế điều chỉnh giá"
+       ],
+       "transcript": "Điểm cân bằng là nơi lượng cung bằng lượng cầu. Nếu giá cao hơn, thị trường dư thừa và giá có xu hướng giảm."
+      },
+      {
+       "start": 420,
+       "end": 480,
+       "slideTitle": "Tóm tắt và câu hỏi ôn tập",
+       "bullets": [
+        "3 câu quiz cuối buổi",
+        "Đọc thêm: Giáo trình chương 2"
+       ],
+       "transcript": "Chúng ta vừa đi qua ba ý chính. Hãy làm quiz cuối buổi để tự kiểm tra."
+      }
+     ],
+     "quiz": [
+      {
+       "id": "q1",
+       "question": "Khi giá cà phê tăng, lượng cầu cà phê sẽ thế nào (các yếu tố khác không đổi)?",
+       "options": [
+        "Tăng",
+        "Giảm",
+        "Không đổi",
+        "Không xác định"
+       ],
+       "answer": 1,
+       "outcomeId": "KQ1",
+       "bloom": "Hiểu"
+      },
+      {
+       "id": "q2",
+       "question": "Yếu tố nào làm dịch chuyển đường cầu?",
+       "options": [
+        "Giá của chính hàng hóa",
+        "Thu nhập người mua",
+        "Chi phí sản xuất",
+        "Công nghệ"
+       ],
+       "answer": 1,
+       "outcomeId": "KQ2",
+       "bloom": "Phân tích"
+      },
+      {
+       "id": "q3",
+       "question": "Giá đang cao hơn giá cân bằng, thị trường ở trạng thái nào?",
+       "options": [
+        "Thiếu hụt",
+        "Dư thừa",
+        "Cân bằng",
+        "Độc quyền"
+       ],
+       "answer": 1,
+       "outcomeId": "KQ2",
+       "bloom": "Vận dụng"
+      }
+     ]
+    },
+    {
+     "id": "kt101-b2",
+     "week": 2,
+     "title": "Cung, cầu và cân bằng thị trường",
+     "outcomeIds": [
+      "KQ1"
+     ],
+     "sourceRefs": [
+      "Giáo trình KTVM, chương 2",
+      "Slide tuần 2"
+     ],
+     "state": "co-video",
+     "aiGenerated": true,
+     "durationSec": 533,
+     "clipId": "CLIP-KT101-02",
+     "segments": [
+      {
+       "start": 0,
+       "end": 67,
+       "slideTitle": "Mục tiêu buổi học",
+       "bullets": [
+        "Hiểu khái niệm cầu và lượng cầu",
+        "Phân biệt dịch chuyển và di chuyển trên đường cầu",
+        "Xác định điểm cân bằng"
+       ],
+       "transcript": "Chào các bạn, hôm nay chúng ta tìm hiểu cung, cầu và cách thị trường đạt trạng thái cân bằng."
+      },
+      {
+       "start": 67,
+       "end": 168,
+       "slideTitle": "Quy luật cầu",
+       "bullets": [
+        "Giá tăng thì lượng cầu giảm",
+        "Các yếu tố khác không đổi (ceteris paribus)",
+        "Đường cầu dốc xuống"
+       ],
+       "transcript": "Quy luật cầu nói rằng khi giá một hàng hóa tăng, lượng cầu về hàng hóa đó giảm, nếu các yếu tố khác giữ nguyên."
+      },
+      {
+       "start": 168,
+       "end": 269,
+       "slideTitle": "Các yếu tố làm dịch chuyển đường cầu",
+       "bullets": [
+        "Thu nhập",
+        "Giá hàng hóa liên quan",
+        "Thị hiếu và kỳ vọng",
+        "Số lượng người mua"
+       ],
+       "transcript": "Khi thu nhập thay đổi, toàn bộ đường cầu dịch chuyển, chứ không phải chỉ là di chuyển dọc theo đường cầu."
+      },
+      {
+       "start": 269,
+       "end": 358,
+       "slideTitle": "Quy luật cung",
+       "bullets": [
+        "Giá tăng thì lượng cung tăng",
+        "Chi phí đầu vào và công nghệ",
+        "Đường cung dốc lên"
+       ],
+       "transcript": "Ngược lại với cầu, người bán sẵn sàng cung nhiều hơn khi giá cao hơn."
+      },
+      {
+       "start": 358,
+       "end": 466,
+       "slideTitle": "Cân bằng thị trường",
+       "bullets": [
+        "Giao điểm cung và cầu",
+        "Dư thừa và thiếu hụt",
+        "Cơ chế điều chỉnh giá"
+       ],
+       "transcript": "Điểm cân bằng là nơi lượng cung bằng lượng cầu. Nếu giá cao hơn, thị trường dư thừa và giá có xu hướng giảm."
+      },
+      {
+       "start": 466,
+       "end": 533,
+       "slideTitle": "Tóm tắt và câu hỏi ôn tập",
+       "bullets": [
+        "3 câu quiz cuối buổi",
+        "Đọc thêm: Giáo trình chương 2"
+       ],
+       "transcript": "Chúng ta vừa đi qua ba ý chính. Hãy làm quiz cuối buổi để tự kiểm tra."
+      }
+     ],
+     "quiz": [
+      {
+       "id": "q1",
+       "question": "Khi giá cà phê tăng, lượng cầu cà phê sẽ thế nào (các yếu tố khác không đổi)?",
+       "options": [
+        "Tăng",
+        "Giảm",
+        "Không đổi",
+        "Không xác định"
+       ],
+       "answer": 1,
+       "outcomeId": "KQ1",
+       "bloom": "Hiểu"
+      },
+      {
+       "id": "q2",
+       "question": "Yếu tố nào làm dịch chuyển đường cầu?",
+       "options": [
+        "Giá của chính hàng hóa",
+        "Thu nhập người mua",
+        "Chi phí sản xuất",
+        "Công nghệ"
+       ],
+       "answer": 1,
+       "outcomeId": "KQ2",
+       "bloom": "Phân tích"
+      },
+      {
+       "id": "q3",
+       "question": "Giá đang cao hơn giá cân bằng, thị trường ở trạng thái nào?",
+       "options": [
+        "Thiếu hụt",
+        "Dư thừa",
+        "Cân bằng",
+        "Độc quyền"
+       ],
+       "answer": 1,
+       "outcomeId": "KQ2",
+       "bloom": "Vận dụng"
+      }
+     ]
+    },
+    {
+     "id": "kt101-b3",
+     "week": 3,
+     "title": "Độ co giãn và ứng dụng",
+     "outcomeIds": [
+      "KQ1"
+     ],
+     "sourceRefs": [
+      "Giáo trình KTVM, chương 3",
+      "Slide tuần 3"
+     ],
+     "state": "da-duyet",
+     "aiGenerated": true,
+     "durationSec": 586,
+     "segments": [
+      {
+       "start": 0,
+       "end": 74,
+       "slideTitle": "Mục tiêu buổi học",
+       "bullets": [
+        "Hiểu khái niệm cầu và lượng cầu",
+        "Phân biệt dịch chuyển và di chuyển trên đường cầu",
+        "Xác định điểm cân bằng"
+       ],
+       "transcript": "Chào các bạn, hôm nay chúng ta tìm hiểu cung, cầu và cách thị trường đạt trạng thái cân bằng."
+      },
+      {
+       "start": 74,
+       "end": 185,
+       "slideTitle": "Quy luật cầu",
+       "bullets": [
+        "Giá tăng thì lượng cầu giảm",
+        "Các yếu tố khác không đổi (ceteris paribus)",
+        "Đường cầu dốc xuống"
+       ],
+       "transcript": "Quy luật cầu nói rằng khi giá một hàng hóa tăng, lượng cầu về hàng hóa đó giảm, nếu các yếu tố khác giữ nguyên."
+      },
+      {
+       "start": 185,
+       "end": 295,
+       "slideTitle": "Các yếu tố làm dịch chuyển đường cầu",
+       "bullets": [
+        "Thu nhập",
+        "Giá hàng hóa liên quan",
+        "Thị hiếu và kỳ vọng",
+        "Số lượng người mua"
+       ],
+       "transcript": "Khi thu nhập thay đổi, toàn bộ đường cầu dịch chuyển, chứ không phải chỉ là di chuyển dọc theo đường cầu."
+      },
+      {
+       "start": 295,
+       "end": 393,
+       "slideTitle": "Quy luật cung",
+       "bullets": [
+        "Giá tăng thì lượng cung tăng",
+        "Chi phí đầu vào và công nghệ",
+        "Đường cung dốc lên"
+       ],
+       "transcript": "Ngược lại với cầu, người bán sẵn sàng cung nhiều hơn khi giá cao hơn."
+      },
+      {
+       "start": 393,
+       "end": 512,
+       "slideTitle": "Cân bằng thị trường",
+       "bullets": [
+        "Giao điểm cung và cầu",
+        "Dư thừa và thiếu hụt",
+        "Cơ chế điều chỉnh giá"
+       ],
+       "transcript": "Điểm cân bằng là nơi lượng cung bằng lượng cầu. Nếu giá cao hơn, thị trường dư thừa và giá có xu hướng giảm."
+      },
+      {
+       "start": 512,
+       "end": 586,
+       "slideTitle": "Tóm tắt và câu hỏi ôn tập",
+       "bullets": [
+        "3 câu quiz cuối buổi",
+        "Đọc thêm: Giáo trình chương 2"
+       ],
+       "transcript": "Chúng ta vừa đi qua ba ý chính. Hãy làm quiz cuối buổi để tự kiểm tra."
+      }
+     ],
+     "quiz": [
+      {
+       "id": "q1",
+       "question": "Khi giá cà phê tăng, lượng cầu cà phê sẽ thế nào (các yếu tố khác không đổi)?",
+       "options": [
+        "Tăng",
+        "Giảm",
+        "Không đổi",
+        "Không xác định"
+       ],
+       "answer": 1,
+       "outcomeId": "KQ1",
+       "bloom": "Hiểu"
+      },
+      {
+       "id": "q2",
+       "question": "Yếu tố nào làm dịch chuyển đường cầu?",
+       "options": [
+        "Giá của chính hàng hóa",
+        "Thu nhập người mua",
+        "Chi phí sản xuất",
+        "Công nghệ"
+       ],
+       "answer": 1,
+       "outcomeId": "KQ2",
+       "bloom": "Phân tích"
+      },
+      {
+       "id": "q3",
+       "question": "Giá đang cao hơn giá cân bằng, thị trường ở trạng thái nào?",
+       "options": [
+        "Thiếu hụt",
+        "Dư thừa",
+        "Cân bằng",
+        "Độc quyền"
+       ],
+       "answer": 1,
+       "outcomeId": "KQ2",
+       "bloom": "Vận dụng"
+      }
+     ]
+    },
+    {
+     "id": "kt101-b4",
+     "week": 4,
+     "title": "Lý thuyết hành vi người tiêu dùng",
+     "outcomeIds": [
+      "KQ2",
+      "KQ3"
+     ],
+     "sourceRefs": [
+      "Giáo trình KTVM, chương 4",
+      "Slide tuần 4"
+     ],
+     "state": "da-duyet",
+     "aiGenerated": true,
+     "durationSec": 639,
+     "segments": [
+      {
+       "start": 0,
+       "end": 81,
+       "slideTitle": "Mục tiêu buổi học",
+       "bullets": [
+        "Hiểu khái niệm cầu và lượng cầu",
+        "Phân biệt dịch chuyển và di chuyển trên đường cầu",
+        "Xác định điểm cân bằng"
+       ],
+       "transcript": "Chào các bạn, hôm nay chúng ta tìm hiểu cung, cầu và cách thị trường đạt trạng thái cân bằng."
+      },
+      {
+       "start": 81,
+       "end": 201,
+       "slideTitle": "Quy luật cầu",
+       "bullets": [
+        "Giá tăng thì lượng cầu giảm",
+        "Các yếu tố khác không đổi (ceteris paribus)",
+        "Đường cầu dốc xuống"
+       ],
+       "transcript": "Quy luật cầu nói rằng khi giá một hàng hóa tăng, lượng cầu về hàng hóa đó giảm, nếu các yếu tố khác giữ nguyên."
+      },
+      {
+       "start": 201,
+       "end": 322,
+       "slideTitle": "Các yếu tố làm dịch chuyển đường cầu",
+       "bullets": [
+        "Thu nhập",
+        "Giá hàng hóa liên quan",
+        "Thị hiếu và kỳ vọng",
+        "Số lượng người mua"
+       ],
+       "transcript": "Khi thu nhập thay đổi, toàn bộ đường cầu dịch chuyển, chứ không phải chỉ là di chuyển dọc theo đường cầu."
+      },
+      {
+       "start": 322,
+       "end": 429,
+       "slideTitle": "Quy luật cung",
+       "bullets": [
+        "Giá tăng thì lượng cung tăng",
+        "Chi phí đầu vào và công nghệ",
+        "Đường cung dốc lên"
+       ],
+       "transcript": "Ngược lại với cầu, người bán sẵn sàng cung nhiều hơn khi giá cao hơn."
+      },
+      {
+       "start": 429,
+       "end": 558,
+       "slideTitle": "Cân bằng thị trường",
+       "bullets": [
+        "Giao điểm cung và cầu",
+        "Dư thừa và thiếu hụt",
+        "Cơ chế điều chỉnh giá"
+       ],
+       "transcript": "Điểm cân bằng là nơi lượng cung bằng lượng cầu. Nếu giá cao hơn, thị trường dư thừa và giá có xu hướng giảm."
+      },
+      {
+       "start": 558,
+       "end": 639,
+       "slideTitle": "Tóm tắt và câu hỏi ôn tập",
+       "bullets": [
+        "3 câu quiz cuối buổi",
+        "Đọc thêm: Giáo trình chương 2"
+       ],
+       "transcript": "Chúng ta vừa đi qua ba ý chính. Hãy làm quiz cuối buổi để tự kiểm tra."
+      }
+     ],
+     "quiz": [
+      {
+       "id": "q1",
+       "question": "Khi giá cà phê tăng, lượng cầu cà phê sẽ thế nào (các yếu tố khác không đổi)?",
+       "options": [
+        "Tăng",
+        "Giảm",
+        "Không đổi",
+        "Không xác định"
+       ],
+       "answer": 1,
+       "outcomeId": "KQ1",
+       "bloom": "Hiểu"
+      },
+      {
+       "id": "q2",
+       "question": "Yếu tố nào làm dịch chuyển đường cầu?",
+       "options": [
+        "Giá của chính hàng hóa",
+        "Thu nhập người mua",
+        "Chi phí sản xuất",
+        "Công nghệ"
+       ],
+       "answer": 1,
+       "outcomeId": "KQ2",
+       "bloom": "Phân tích"
+      },
+      {
+       "id": "q3",
+       "question": "Giá đang cao hơn giá cân bằng, thị trường ở trạng thái nào?",
+       "options": [
+        "Thiếu hụt",
+        "Dư thừa",
+        "Cân bằng",
+        "Độc quyền"
+       ],
+       "answer": 1,
+       "outcomeId": "KQ2",
+       "bloom": "Vận dụng"
+      }
+     ]
+    },
+    {
+     "id": "kt101-b5",
+     "week": 5,
+     "title": "Sản xuất và chi phí",
+     "outcomeIds": [
+      "KQ2",
+      "KQ3"
+     ],
+     "sourceRefs": [
+      "Giáo trình KTVM, chương 5",
+      "Slide tuần 5"
+     ],
+     "state": "da-duyet",
+     "aiGenerated": true,
+     "durationSec": 692,
+     "segments": [
+      {
+       "start": 0,
+       "end": 87,
+       "slideTitle": "Mục tiêu buổi học",
+       "bullets": [
+        "Hiểu khái niệm cầu và lượng cầu",
+        "Phân biệt dịch chuyển và di chuyển trên đường cầu",
+        "Xác định điểm cân bằng"
+       ],
+       "transcript": "Chào các bạn, hôm nay chúng ta tìm hiểu cung, cầu và cách thị trường đạt trạng thái cân bằng."
+      },
+      {
+       "start": 87,
+       "end": 218,
+       "slideTitle": "Quy luật cầu",
+       "bullets": [
+        "Giá tăng thì lượng cầu giảm",
+        "Các yếu tố khác không đổi (ceteris paribus)",
+        "Đường cầu dốc xuống"
+       ],
+       "transcript": "Quy luật cầu nói rằng khi giá một hàng hóa tăng, lượng cầu về hàng hóa đó giảm, nếu các yếu tố khác giữ nguyên."
+      },
+      {
+       "start": 218,
+       "end": 349,
+       "slideTitle": "Các yếu tố làm dịch chuyển đường cầu",
+       "bullets": [
+        "Thu nhập",
+        "Giá hàng hóa liên quan",
+        "Thị hiếu và kỳ vọng",
+        "Số lượng người mua"
+       ],
+       "transcript": "Khi thu nhập thay đổi, toàn bộ đường cầu dịch chuyển, chứ không phải chỉ là di chuyển dọc theo đường cầu."
+      },
+      {
+       "start": 349,
+       "end": 464,
+       "slideTitle": "Quy luật cung",
+       "bullets": [
+        "Giá tăng thì lượng cung tăng",
+        "Chi phí đầu vào và công nghệ",
+        "Đường cung dốc lên"
+       ],
+       "transcript": "Ngược lại với cầu, người bán sẵn sàng cung nhiều hơn khi giá cao hơn."
+      },
+      {
+       "start": 464,
+       "end": 605,
+       "slideTitle": "Cân bằng thị trường",
+       "bullets": [
+        "Giao điểm cung và cầu",
+        "Dư thừa và thiếu hụt",
+        "Cơ chế điều chỉnh giá"
+       ],
+       "transcript": "Điểm cân bằng là nơi lượng cung bằng lượng cầu. Nếu giá cao hơn, thị trường dư thừa và giá có xu hướng giảm."
+      },
+      {
+       "start": 605,
+       "end": 692,
+       "slideTitle": "Tóm tắt và câu hỏi ôn tập",
+       "bullets": [
+        "3 câu quiz cuối buổi",
+        "Đọc thêm: Giáo trình chương 2"
+       ],
+       "transcript": "Chúng ta vừa đi qua ba ý chính. Hãy làm quiz cuối buổi để tự kiểm tra."
+      }
+     ],
+     "quiz": [
+      {
+       "id": "q1",
+       "question": "Khi giá cà phê tăng, lượng cầu cà phê sẽ thế nào (các yếu tố khác không đổi)?",
+       "options": [
+        "Tăng",
+        "Giảm",
+        "Không đổi",
+        "Không xác định"
+       ],
+       "answer": 1,
+       "outcomeId": "KQ1",
+       "bloom": "Hiểu"
+      },
+      {
+       "id": "q2",
+       "question": "Yếu tố nào làm dịch chuyển đường cầu?",
+       "options": [
+        "Giá của chính hàng hóa",
+        "Thu nhập người mua",
+        "Chi phí sản xuất",
+        "Công nghệ"
+       ],
+       "answer": 1,
+       "outcomeId": "KQ2",
+       "bloom": "Phân tích"
+      },
+      {
+       "id": "q3",
+       "question": "Giá đang cao hơn giá cân bằng, thị trường ở trạng thái nào?",
+       "options": [
+        "Thiếu hụt",
+        "Dư thừa",
+        "Cân bằng",
+        "Độc quyền"
+       ],
+       "answer": 1,
+       "outcomeId": "KQ2",
+       "bloom": "Vận dụng"
+      }
+     ]
+    },
+    {
+     "id": "kt101-b6",
+     "week": 6,
+     "title": "Thị trường cạnh tranh hoàn hảo",
+     "outcomeIds": [
+      "KQ2",
+      "KQ3"
+     ],
+     "sourceRefs": [
+      "Giáo trình KTVM, chương 6",
+      "Slide tuần 6"
+     ],
+     "state": "da-duyet",
+     "aiGenerated": true,
+     "durationSec": 505,
+     "segments": [
+      {
+       "start": 0,
+       "end": 64,
+       "slideTitle": "Mục tiêu buổi học",
+       "bullets": [
+        "Hiểu khái niệm cầu và lượng cầu",
+        "Phân biệt dịch chuyển và di chuyển trên đường cầu",
+        "Xác định điểm cân bằng"
+       ],
+       "transcript": "Chào các bạn, hôm nay chúng ta tìm hiểu cung, cầu và cách thị trường đạt trạng thái cân bằng."
+      },
+      {
+       "start": 64,
+       "end": 159,
+       "slideTitle": "Quy luật cầu",
+       "bullets": [
+        "Giá tăng thì lượng cầu giảm",
+        "Các yếu tố khác không đổi (ceteris paribus)",
+        "Đường cầu dốc xuống"
+       ],
+       "transcript": "Quy luật cầu nói rằng khi giá một hàng hóa tăng, lượng cầu về hàng hóa đó giảm, nếu các yếu tố khác giữ nguyên."
+      },
+      {
+       "start": 159,
+       "end": 255,
+       "slideTitle": "Các yếu tố làm dịch chuyển đường cầu",
+       "bullets": [
+        "Thu nhập",
+        "Giá hàng hóa liên quan",
+        "Thị hiếu và kỳ vọng",
+        "Số lượng người mua"
+       ],
+       "transcript": "Khi thu nhập thay đổi, toàn bộ đường cầu dịch chuyển, chứ không phải chỉ là di chuyển dọc theo đường cầu."
+      },
+      {
+       "start": 255,
+       "end": 339,
+       "slideTitle": "Quy luật cung",
+       "bullets": [
+        "Giá tăng thì lượng cung tăng",
+        "Chi phí đầu vào và công nghệ",
+        "Đường cung dốc lên"
+       ],
+       "transcript": "Ngược lại với cầu, người bán sẵn sàng cung nhiều hơn khi giá cao hơn."
+      },
+      {
+       "start": 339,
+       "end": 441,
+       "slideTitle": "Cân bằng thị trường",
+       "bullets": [
+        "Giao điểm cung và cầu",
+        "Dư thừa và thiếu hụt",
+        "Cơ chế điều chỉnh giá"
+       ],
+       "transcript": "Điểm cân bằng là nơi lượng cung bằng lượng cầu. Nếu giá cao hơn, thị trường dư thừa và giá có xu hướng giảm."
+      },
+      {
+       "start": 441,
+       "end": 505,
+       "slideTitle": "Tóm tắt và câu hỏi ôn tập",
+       "bullets": [
+        "3 câu quiz cuối buổi",
+        "Đọc thêm: Giáo trình chương 2"
+       ],
+       "transcript": "Chúng ta vừa đi qua ba ý chính. Hãy làm quiz cuối buổi để tự kiểm tra."
+      }
+     ],
+     "quiz": [
+      {
+       "id": "q1",
+       "question": "Khi giá cà phê tăng, lượng cầu cà phê sẽ thế nào (các yếu tố khác không đổi)?",
+       "options": [
+        "Tăng",
+        "Giảm",
+        "Không đổi",
+        "Không xác định"
+       ],
+       "answer": 1,
+       "outcomeId": "KQ1",
+       "bloom": "Hiểu"
+      },
+      {
+       "id": "q2",
+       "question": "Yếu tố nào làm dịch chuyển đường cầu?",
+       "options": [
+        "Giá của chính hàng hóa",
+        "Thu nhập người mua",
+        "Chi phí sản xuất",
+        "Công nghệ"
+       ],
+       "answer": 1,
+       "outcomeId": "KQ2",
+       "bloom": "Phân tích"
+      },
+      {
+       "id": "q3",
+       "question": "Giá đang cao hơn giá cân bằng, thị trường ở trạng thái nào?",
+       "options": [
+        "Thiếu hụt",
+        "Dư thừa",
+        "Cân bằng",
+        "Độc quyền"
+       ],
+       "answer": 1,
+       "outcomeId": "KQ2",
+       "bloom": "Vận dụng"
+      }
+     ]
+    },
+    {
+     "id": "kt101-b7",
+     "week": 7,
+     "title": "Độc quyền và định giá",
+     "outcomeIds": [
+      "KQ3",
+      "KQ4"
+     ],
+     "sourceRefs": [
+      "Giáo trình KTVM, chương 7",
+      "Slide tuần 7"
+     ],
+     "state": "ban-nhap",
+     "aiGenerated": true,
+     "durationSec": 558,
+     "segments": [
+      {
+       "start": 0,
+       "end": 70,
+       "slideTitle": "Mục tiêu buổi học",
+       "bullets": [
+        "Hiểu khái niệm cầu và lượng cầu",
+        "Phân biệt dịch chuyển và di chuyển trên đường cầu",
+        "Xác định điểm cân bằng"
+       ],
+       "transcript": "Chào các bạn, hôm nay chúng ta tìm hiểu cung, cầu và cách thị trường đạt trạng thái cân bằng."
+      },
+      {
+       "start": 70,
+       "end": 176,
+       "slideTitle": "Quy luật cầu",
+       "bullets": [
+        "Giá tăng thì lượng cầu giảm",
+        "Các yếu tố khác không đổi (ceteris paribus)",
+        "Đường cầu dốc xuống"
+       ],
+       "transcript": "Quy luật cầu nói rằng khi giá một hàng hóa tăng, lượng cầu về hàng hóa đó giảm, nếu các yếu tố khác giữ nguyên."
+      },
+      {
+       "start": 176,
+       "end": 281,
+       "slideTitle": "Các yếu tố làm dịch chuyển đường cầu",
+       "bullets": [
+        "Thu nhập",
+        "Giá hàng hóa liên quan",
+        "Thị hiếu và kỳ vọng",
+        "Số lượng người mua"
+       ],
+       "transcript": "Khi thu nhập thay đổi, toàn bộ đường cầu dịch chuyển, chứ không phải chỉ là di chuyển dọc theo đường cầu."
+      },
+      {
+       "start": 281,
+       "end": 374,
+       "slideTitle": "Quy luật cung",
+       "bullets": [
+        "Giá tăng thì lượng cung tăng",
+        "Chi phí đầu vào và công nghệ",
+        "Đường cung dốc lên"
+       ],
+       "transcript": "Ngược lại với cầu, người bán sẵn sàng cung nhiều hơn khi giá cao hơn."
+      },
+      {
+       "start": 374,
+       "end": 488,
+       "slideTitle": "Cân bằng thị trường",
+       "bullets": [
+        "Giao điểm cung và cầu",
+        "Dư thừa và thiếu hụt",
+        "Cơ chế điều chỉnh giá"
+       ],
+       "transcript": "Điểm cân bằng là nơi lượng cung bằng lượng cầu. Nếu giá cao hơn, thị trường dư thừa và giá có xu hướng giảm."
+      },
+      {
+       "start": 488,
+       "end": 558,
+       "slideTitle": "Tóm tắt và câu hỏi ôn tập",
+       "bullets": [
+        "3 câu quiz cuối buổi",
+        "Đọc thêm: Giáo trình chương 2"
+       ],
+       "transcript": "Chúng ta vừa đi qua ba ý chính. Hãy làm quiz cuối buổi để tự kiểm tra."
+      }
+     ],
+     "quiz": [
+      {
+       "id": "q1",
+       "question": "Khi giá cà phê tăng, lượng cầu cà phê sẽ thế nào (các yếu tố khác không đổi)?",
+       "options": [
+        "Tăng",
+        "Giảm",
+        "Không đổi",
+        "Không xác định"
+       ],
+       "answer": 1,
+       "outcomeId": "KQ1",
+       "bloom": "Hiểu"
+      },
+      {
+       "id": "q2",
+       "question": "Yếu tố nào làm dịch chuyển đường cầu?",
+       "options": [
+        "Giá của chính hàng hóa",
+        "Thu nhập người mua",
+        "Chi phí sản xuất",
+        "Công nghệ"
+       ],
+       "answer": 1,
+       "outcomeId": "KQ2",
+       "bloom": "Phân tích"
+      },
+      {
+       "id": "q3",
+       "question": "Giá đang cao hơn giá cân bằng, thị trường ở trạng thái nào?",
+       "options": [
+        "Thiếu hụt",
+        "Dư thừa",
+        "Cân bằng",
+        "Độc quyền"
+       ],
+       "answer": 1,
+       "outcomeId": "KQ2",
+       "bloom": "Vận dụng"
+      }
+     ]
+    },
+    {
+     "id": "kt101-b8",
+     "week": 8,
+     "title": "Cạnh tranh độc quyền và độc quyền nhóm",
+     "outcomeIds": [
+      "KQ3",
+      "KQ4"
+     ],
+     "sourceRefs": [
+      "Giáo trình KTVM, chương 8",
+      "Slide tuần 8"
+     ],
+     "state": "ban-nhap",
+     "aiGenerated": true,
+     "durationSec": 611,
+     "segments": [
+      {
+       "start": 0,
+       "end": 77,
+       "slideTitle": "Mục tiêu buổi học",
+       "bullets": [
+        "Hiểu khái niệm cầu và lượng cầu",
+        "Phân biệt dịch chuyển và di chuyển trên đường cầu",
+        "Xác định điểm cân bằng"
+       ],
+       "transcript": "Chào các bạn, hôm nay chúng ta tìm hiểu cung, cầu và cách thị trường đạt trạng thái cân bằng."
+      },
+      {
+       "start": 77,
+       "end": 192,
+       "slideTitle": "Quy luật cầu",
+       "bullets": [
+        "Giá tăng thì lượng cầu giảm",
+        "Các yếu tố khác không đổi (ceteris paribus)",
+        "Đường cầu dốc xuống"
+       ],
+       "transcript": "Quy luật cầu nói rằng khi giá một hàng hóa tăng, lượng cầu về hàng hóa đó giảm, nếu các yếu tố khác giữ nguyên."
+      },
+      {
+       "start": 192,
+       "end": 308,
+       "slideTitle": "Các yếu tố làm dịch chuyển đường cầu",
+       "bullets": [
+        "Thu nhập",
+        "Giá hàng hóa liên quan",
+        "Thị hiếu và kỳ vọng",
+        "Số lượng người mua"
+       ],
+       "transcript": "Khi thu nhập thay đổi, toàn bộ đường cầu dịch chuyển, chứ không phải chỉ là di chuyển dọc theo đường cầu."
+      },
+      {
+       "start": 308,
+       "end": 410,
+       "slideTitle": "Quy luật cung",
+       "bullets": [
+        "Giá tăng thì lượng cung tăng",
+        "Chi phí đầu vào và công nghệ",
+        "Đường cung dốc lên"
+       ],
+       "transcript": "Ngược lại với cầu, người bán sẵn sàng cung nhiều hơn khi giá cao hơn."
+      },
+      {
+       "start": 410,
+       "end": 534,
+       "slideTitle": "Cân bằng thị trường",
+       "bullets": [
+        "Giao điểm cung và cầu",
+        "Dư thừa và thiếu hụt",
+        "Cơ chế điều chỉnh giá"
+       ],
+       "transcript": "Điểm cân bằng là nơi lượng cung bằng lượng cầu. Nếu giá cao hơn, thị trường dư thừa và giá có xu hướng giảm."
+      },
+      {
+       "start": 534,
+       "end": 611,
+       "slideTitle": "Tóm tắt và câu hỏi ôn tập",
+       "bullets": [
+        "3 câu quiz cuối buổi",
+        "Đọc thêm: Giáo trình chương 2"
+       ],
+       "transcript": "Chúng ta vừa đi qua ba ý chính. Hãy làm quiz cuối buổi để tự kiểm tra."
+      }
+     ],
+     "quiz": [
+      {
+       "id": "q1",
+       "question": "Khi giá cà phê tăng, lượng cầu cà phê sẽ thế nào (các yếu tố khác không đổi)?",
+       "options": [
+        "Tăng",
+        "Giảm",
+        "Không đổi",
+        "Không xác định"
+       ],
+       "answer": 1,
+       "outcomeId": "KQ1",
+       "bloom": "Hiểu"
+      },
+      {
+       "id": "q2",
+       "question": "Yếu tố nào làm dịch chuyển đường cầu?",
+       "options": [
+        "Giá của chính hàng hóa",
+        "Thu nhập người mua",
+        "Chi phí sản xuất",
+        "Công nghệ"
+       ],
+       "answer": 1,
+       "outcomeId": "KQ2",
+       "bloom": "Phân tích"
+      },
+      {
+       "id": "q3",
+       "question": "Giá đang cao hơn giá cân bằng, thị trường ở trạng thái nào?",
+       "options": [
+        "Thiếu hụt",
+        "Dư thừa",
+        "Cân bằng",
+        "Độc quyền"
+       ],
+       "answer": 1,
+       "outcomeId": "KQ2",
+       "bloom": "Vận dụng"
+      }
+     ]
+    },
+    {
+     "id": "kt101-b9",
+     "week": 9,
+     "title": "Thất bại thị trường và vai trò nhà nước",
+     "outcomeIds": [
+      "KQ3",
+      "KQ4"
+     ],
+     "sourceRefs": [
+      "Giáo trình KTVM, chương 9",
+      "Slide tuần 9"
+     ],
+     "state": "ban-nhap",
+     "aiGenerated": true,
+     "durationSec": 664,
+     "segments": [
+      {
+       "start": 0,
+       "end": 84,
+       "slideTitle": "Mục tiêu buổi học",
+       "bullets": [
+        "Hiểu khái niệm cầu và lượng cầu",
+        "Phân biệt dịch chuyển và di chuyển trên đường cầu",
+        "Xác định điểm cân bằng"
+       ],
+       "transcript": "Chào các bạn, hôm nay chúng ta tìm hiểu cung, cầu và cách thị trường đạt trạng thái cân bằng."
+      },
+      {
+       "start": 84,
+       "end": 209,
+       "slideTitle": "Quy luật cầu",
+       "bullets": [
+        "Giá tăng thì lượng cầu giảm",
+        "Các yếu tố khác không đổi (ceteris paribus)",
+        "Đường cầu dốc xuống"
+       ],
+       "transcript": "Quy luật cầu nói rằng khi giá một hàng hóa tăng, lượng cầu về hàng hóa đó giảm, nếu các yếu tố khác giữ nguyên."
+      },
+      {
+       "start": 209,
+       "end": 335,
+       "slideTitle": "Các yếu tố làm dịch chuyển đường cầu",
+       "bullets": [
+        "Thu nhập",
+        "Giá hàng hóa liên quan",
+        "Thị hiếu và kỳ vọng",
+        "Số lượng người mua"
+       ],
+       "transcript": "Khi thu nhập thay đổi, toàn bộ đường cầu dịch chuyển, chứ không phải chỉ là di chuyển dọc theo đường cầu."
+      },
+      {
+       "start": 335,
+       "end": 445,
+       "slideTitle": "Quy luật cung",
+       "bullets": [
+        "Giá tăng thì lượng cung tăng",
+        "Chi phí đầu vào và công nghệ",
+        "Đường cung dốc lên"
+       ],
+       "transcript": "Ngược lại với cầu, người bán sẵn sàng cung nhiều hơn khi giá cao hơn."
+      },
+      {
+       "start": 445,
+       "end": 580,
+       "slideTitle": "Cân bằng thị trường",
+       "bullets": [
+        "Giao điểm cung và cầu",
+        "Dư thừa và thiếu hụt",
+        "Cơ chế điều chỉnh giá"
+       ],
+       "transcript": "Điểm cân bằng là nơi lượng cung bằng lượng cầu. Nếu giá cao hơn, thị trường dư thừa và giá có xu hướng giảm."
+      },
+      {
+       "start": 580,
+       "end": 664,
+       "slideTitle": "Tóm tắt và câu hỏi ôn tập",
+       "bullets": [
+        "3 câu quiz cuối buổi",
+        "Đọc thêm: Giáo trình chương 2"
+       ],
+       "transcript": "Chúng ta vừa đi qua ba ý chính. Hãy làm quiz cuối buổi để tự kiểm tra."
+      }
+     ],
+     "quiz": [
+      {
+       "id": "q1",
+       "question": "Khi giá cà phê tăng, lượng cầu cà phê sẽ thế nào (các yếu tố khác không đổi)?",
+       "options": [
+        "Tăng",
+        "Giảm",
+        "Không đổi",
+        "Không xác định"
+       ],
+       "answer": 1,
+       "outcomeId": "KQ1",
+       "bloom": "Hiểu"
+      },
+      {
+       "id": "q2",
+       "question": "Yếu tố nào làm dịch chuyển đường cầu?",
+       "options": [
+        "Giá của chính hàng hóa",
+        "Thu nhập người mua",
+        "Chi phí sản xuất",
+        "Công nghệ"
+       ],
+       "answer": 1,
+       "outcomeId": "KQ2",
+       "bloom": "Phân tích"
+      },
+      {
+       "id": "q3",
+       "question": "Giá đang cao hơn giá cân bằng, thị trường ở trạng thái nào?",
+       "options": [
+        "Thiếu hụt",
+        "Dư thừa",
+        "Cân bằng",
+        "Độc quyền"
+       ],
+       "answer": 1,
+       "outcomeId": "KQ2",
+       "bloom": "Vận dụng"
+      }
+     ]
+    }
+   ],
+   "updatedAt": "2026-11-04",
+   "learners": 0
+  },
+  {
+   "id": "kt100",
+   "code": "KT100",
+   "title": "Nguyên lý kinh tế học",
+   "audience": "Sinh viên năm nhất, mọi ngành",
+   "weeks": 9,
+   "status": "da-xuat-ban",
+   "step": "xuat-ban",
+   "instructorId": "gv1",
+   "outcomes": [
+    {
+     "id": "KQ1",
+     "text": "Giải thích được cơ chế cung cầu và giá cả thị trường."
+    },
+    {
+     "id": "KQ2",
+     "text": "Phân tích được tác động của chính sách lên thị trường."
+    },
+    {
+     "id": "KQ3",
+     "text": "Đọc hiểu các chỉ số kinh tế vĩ mô cơ bản."
+    },
+    {
+     "id": "KQ4",
+     "text": "Vận dụng tư duy kinh tế vào quyết định cá nhân."
+    }
+   ],
+   "documents": [
+    {
+     "id": "d4",
+     "name": "Bai_giang_Nguyen_ly_kinh_te.pdf",
+     "kind": "pdf",
+     "sizeKb": 5300,
+     "pages": 188,
+     "uploadedAt": "2026-09-02",
+     "rightsConfirmed": true
+    }
+   ],
+   "lessons": [
+    {
+     "id": "kt100-b1",
+     "week": 1,
+     "title": "Cung, cầu và cân bằng thị trường",
+     "outcomeIds": [
+      "KQ1"
+     ],
+     "sourceRefs": [
+      "Giáo trình KTVM, chương 1",
+      "Slide tuần 1"
+     ],
+     "state": "da-dang",
+     "aiGenerated": true,
+     "durationSec": 480,
+     "clipId": "CLIP-KT100-01",
+     "segments": [
+      {
+       "start": 0,
+       "end": 60,
+       "slideTitle": "Mục tiêu buổi học",
+       "bullets": [
+        "Hiểu khái niệm cầu và lượng cầu",
+        "Phân biệt dịch chuyển và di chuyển trên đường cầu",
+        "Xác định điểm cân bằng"
+       ],
+       "transcript": "Chào các bạn, hôm nay chúng ta tìm hiểu cung, cầu và cách thị trường đạt trạng thái cân bằng."
+      },
+      {
+       "start": 60,
+       "end": 151,
+       "slideTitle": "Quy luật cầu",
+       "bullets": [
+        "Giá tăng thì lượng cầu giảm",
+        "Các yếu tố khác không đổi (ceteris paribus)",
+        "Đường cầu dốc xuống"
+       ],
+       "transcript": "Quy luật cầu nói rằng khi giá một hàng hóa tăng, lượng cầu về hàng hóa đó giảm, nếu các yếu tố khác giữ nguyên."
+      },
+      {
+       "start": 151,
+       "end": 242,
+       "slideTitle": "Các yếu tố làm dịch chuyển đường cầu",
+       "bullets": [
+        "Thu nhập",
+        "Giá hàng hóa liên quan",
+        "Thị hiếu và kỳ vọng",
+        "Số lượng người mua"
+       ],
+       "transcript": "Khi thu nhập thay đổi, toàn bộ đường cầu dịch chuyển, chứ không phải chỉ là di chuyển dọc theo đường cầu."
+      },
+      {
+       "start": 242,
+       "end": 322,
+       "slideTitle": "Quy luật cung",
+       "bullets": [
+        "Giá tăng thì lượng cung tăng",
+        "Chi phí đầu vào và công nghệ",
+        "Đường cung dốc lên"
+       ],
+       "transcript": "Ngược lại với cầu, người bán sẵn sàng cung nhiều hơn khi giá cao hơn."
+      },
+      {
+       "start": 322,
+       "end": 420,
+       "slideTitle": "Cân bằng thị trường",
+       "bullets": [
+        "Giao điểm cung và cầu",
+        "Dư thừa và thiếu hụt",
+        "Cơ chế điều chỉnh giá"
+       ],
+       "transcript": "Điểm cân bằng là nơi lượng cung bằng lượng cầu. Nếu giá cao hơn, thị trường dư thừa và giá có xu hướng giảm."
+      },
+      {
+       "start": 420,
+       "end": 480,
+       "slideTitle": "Tóm tắt và câu hỏi ôn tập",
+       "bullets": [
+        "3 câu quiz cuối buổi",
+        "Đọc thêm: Giáo trình chương 2"
+       ],
+       "transcript": "Chúng ta vừa đi qua ba ý chính. Hãy làm quiz cuối buổi để tự kiểm tra."
+      }
+     ],
+     "quiz": [
+      {
+       "id": "q1",
+       "question": "Khi giá cà phê tăng, lượng cầu cà phê sẽ thế nào (các yếu tố khác không đổi)?",
+       "options": [
+        "Tăng",
+        "Giảm",
+        "Không đổi",
+        "Không xác định"
+       ],
+       "answer": 1,
+       "outcomeId": "KQ1",
+       "bloom": "Hiểu"
+      },
+      {
+       "id": "q2",
+       "question": "Yếu tố nào làm dịch chuyển đường cầu?",
+       "options": [
+        "Giá của chính hàng hóa",
+        "Thu nhập người mua",
+        "Chi phí sản xuất",
+        "Công nghệ"
+       ],
+       "answer": 1,
+       "outcomeId": "KQ2",
+       "bloom": "Phân tích"
+      },
+      {
+       "id": "q3",
+       "question": "Giá đang cao hơn giá cân bằng, thị trường ở trạng thái nào?",
+       "options": [
+        "Thiếu hụt",
+        "Dư thừa",
+        "Cân bằng",
+        "Độc quyền"
+       ],
+       "answer": 1,
+       "outcomeId": "KQ2",
+       "bloom": "Vận dụng"
+      }
+     ]
+    },
+    {
+     "id": "kt100-b2",
+     "week": 2,
+     "title": "Hàng hóa thay thế và bổ sung",
+     "outcomeIds": [
+      "KQ1"
+     ],
+     "sourceRefs": [
+      "Giáo trình KTVM, chương 2",
+      "Slide tuần 2"
+     ],
+     "state": "da-dang",
+     "aiGenerated": true,
+     "durationSec": 533,
+     "clipId": "CLIP-KT100-02",
+     "segments": [
+      {
+       "start": 0,
+       "end": 67,
+       "slideTitle": "Mục tiêu buổi học",
+       "bullets": [
+        "Hiểu khái niệm cầu và lượng cầu",
+        "Phân biệt dịch chuyển và di chuyển trên đường cầu",
+        "Xác định điểm cân bằng"
+       ],
+       "transcript": "Chào các bạn, hôm nay chúng ta tìm hiểu cung, cầu và cách thị trường đạt trạng thái cân bằng."
+      },
+      {
+       "start": 67,
+       "end": 168,
+       "slideTitle": "Quy luật cầu",
+       "bullets": [
+        "Giá tăng thì lượng cầu giảm",
+        "Các yếu tố khác không đổi (ceteris paribus)",
+        "Đường cầu dốc xuống"
+       ],
+       "transcript": "Quy luật cầu nói rằng khi giá một hàng hóa tăng, lượng cầu về hàng hóa đó giảm, nếu các yếu tố khác giữ nguyên."
+      },
+      {
+       "start": 168,
+       "end": 269,
+       "slideTitle": "Các yếu tố làm dịch chuyển đường cầu",
+       "bullets": [
+        "Thu nhập",
+        "Giá hàng hóa liên quan",
+        "Thị hiếu và kỳ vọng",
+        "Số lượng người mua"
+       ],
+       "transcript": "Khi thu nhập thay đổi, toàn bộ đường cầu dịch chuyển, chứ không phải chỉ là di chuyển dọc theo đường cầu."
+      },
+      {
+       "start": 269,
+       "end": 358,
+       "slideTitle": "Quy luật cung",
+       "bullets": [
+        "Giá tăng thì lượng cung tăng",
+        "Chi phí đầu vào và công nghệ",
+        "Đường cung dốc lên"
+       ],
+       "transcript": "Ngược lại với cầu, người bán sẵn sàng cung nhiều hơn khi giá cao hơn."
+      },
+      {
+       "start": 358,
+       "end": 466,
+       "slideTitle": "Cân bằng thị trường",
+       "bullets": [
+        "Giao điểm cung và cầu",
+        "Dư thừa và thiếu hụt",
+        "Cơ chế điều chỉnh giá"
+       ],
+       "transcript": "Điểm cân bằng là nơi lượng cung bằng lượng cầu. Nếu giá cao hơn, thị trường dư thừa và giá có xu hướng giảm."
+      },
+      {
+       "start": 466,
+       "end": 533,
+       "slideTitle": "Tóm tắt và câu hỏi ôn tập",
+       "bullets": [
+        "3 câu quiz cuối buổi",
+        "Đọc thêm: Giáo trình chương 2"
+       ],
+       "transcript": "Chúng ta vừa đi qua ba ý chính. Hãy làm quiz cuối buổi để tự kiểm tra."
+      }
+     ],
+     "quiz": [
+      {
+       "id": "q1",
+       "question": "Khi giá cà phê tăng, lượng cầu cà phê sẽ thế nào (các yếu tố khác không đổi)?",
+       "options": [
+        "Tăng",
+        "Giảm",
+        "Không đổi",
+        "Không xác định"
+       ],
+       "answer": 1,
+       "outcomeId": "KQ1",
+       "bloom": "Hiểu"
+      },
+      {
+       "id": "q2",
+       "question": "Yếu tố nào làm dịch chuyển đường cầu?",
+       "options": [
+        "Giá của chính hàng hóa",
+        "Thu nhập người mua",
+        "Chi phí sản xuất",
+        "Công nghệ"
+       ],
+       "answer": 1,
+       "outcomeId": "KQ2",
+       "bloom": "Phân tích"
+      },
+      {
+       "id": "q3",
+       "question": "Giá đang cao hơn giá cân bằng, thị trường ở trạng thái nào?",
+       "options": [
+        "Thiếu hụt",
+        "Dư thừa",
+        "Cân bằng",
+        "Độc quyền"
+       ],
+       "answer": 1,
+       "outcomeId": "KQ2",
+       "bloom": "Vận dụng"
+      }
+     ]
+    },
+    {
+     "id": "kt100-b3",
+     "week": 3,
+     "title": "Độ co giãn của cầu",
+     "outcomeIds": [
+      "KQ1"
+     ],
+     "sourceRefs": [
+      "Giáo trình KTVM, chương 3",
+      "Slide tuần 3"
+     ],
+     "state": "da-dang",
+     "aiGenerated": true,
+     "durationSec": 586,
+     "clipId": "CLIP-KT100-03",
+     "segments": [
+      {
+       "start": 0,
+       "end": 74,
+       "slideTitle": "Mục tiêu buổi học",
+       "bullets": [
+        "Hiểu khái niệm cầu và lượng cầu",
+        "Phân biệt dịch chuyển và di chuyển trên đường cầu",
+        "Xác định điểm cân bằng"
+       ],
+       "transcript": "Chào các bạn, hôm nay chúng ta tìm hiểu cung, cầu và cách thị trường đạt trạng thái cân bằng."
+      },
+      {
+       "start": 74,
+       "end": 185,
+       "slideTitle": "Quy luật cầu",
+       "bullets": [
+        "Giá tăng thì lượng cầu giảm",
+        "Các yếu tố khác không đổi (ceteris paribus)",
+        "Đường cầu dốc xuống"
+       ],
+       "transcript": "Quy luật cầu nói rằng khi giá một hàng hóa tăng, lượng cầu về hàng hóa đó giảm, nếu các yếu tố khác giữ nguyên."
+      },
+      {
+       "start": 185,
+       "end": 295,
+       "slideTitle": "Các yếu tố làm dịch chuyển đường cầu",
+       "bullets": [
+        "Thu nhập",
+        "Giá hàng hóa liên quan",
+        "Thị hiếu và kỳ vọng",
+        "Số lượng người mua"
+       ],
+       "transcript": "Khi thu nhập thay đổi, toàn bộ đường cầu dịch chuyển, chứ không phải chỉ là di chuyển dọc theo đường cầu."
+      },
+      {
+       "start": 295,
+       "end": 393,
+       "slideTitle": "Quy luật cung",
+       "bullets": [
+        "Giá tăng thì lượng cung tăng",
+        "Chi phí đầu vào và công nghệ",
+        "Đường cung dốc lên"
+       ],
+       "transcript": "Ngược lại với cầu, người bán sẵn sàng cung nhiều hơn khi giá cao hơn."
+      },
+      {
+       "start": 393,
+       "end": 512,
+       "slideTitle": "Cân bằng thị trường",
+       "bullets": [
+        "Giao điểm cung và cầu",
+        "Dư thừa và thiếu hụt",
+        "Cơ chế điều chỉnh giá"
+       ],
+       "transcript": "Điểm cân bằng là nơi lượng cung bằng lượng cầu. Nếu giá cao hơn, thị trường dư thừa và giá có xu hướng giảm."
+      },
+      {
+       "start": 512,
+       "end": 586,
+       "slideTitle": "Tóm tắt và câu hỏi ôn tập",
+       "bullets": [
+        "3 câu quiz cuối buổi",
+        "Đọc thêm: Giáo trình chương 2"
+       ],
+       "transcript": "Chúng ta vừa đi qua ba ý chính. Hãy làm quiz cuối buổi để tự kiểm tra."
+      }
+     ],
+     "quiz": [
+      {
+       "id": "q1",
+       "question": "Khi giá cà phê tăng, lượng cầu cà phê sẽ thế nào (các yếu tố khác không đổi)?",
+       "options": [
+        "Tăng",
+        "Giảm",
+        "Không đổi",
+        "Không xác định"
+       ],
+       "answer": 1,
+       "outcomeId": "KQ1",
+       "bloom": "Hiểu"
+      },
+      {
+       "id": "q2",
+       "question": "Yếu tố nào làm dịch chuyển đường cầu?",
+       "options": [
+        "Giá của chính hàng hóa",
+        "Thu nhập người mua",
+        "Chi phí sản xuất",
+        "Công nghệ"
+       ],
+       "answer": 1,
+       "outcomeId": "KQ2",
+       "bloom": "Phân tích"
+      },
+      {
+       "id": "q3",
+       "question": "Giá đang cao hơn giá cân bằng, thị trường ở trạng thái nào?",
+       "options": [
+        "Thiếu hụt",
+        "Dư thừa",
+        "Cân bằng",
+        "Độc quyền"
+       ],
+       "answer": 1,
+       "outcomeId": "KQ2",
+       "bloom": "Vận dụng"
+      }
+     ]
+    },
+    {
+     "id": "kt100-b4",
+     "week": 4,
+     "title": "Can thiệp giá: giá trần, giá sàn",
+     "outcomeIds": [
+      "KQ2",
+      "KQ3"
+     ],
+     "sourceRefs": [
+      "Giáo trình KTVM, chương 4",
+      "Slide tuần 4"
+     ],
+     "state": "da-dang",
+     "aiGenerated": true,
+     "durationSec": 639,
+     "clipId": "CLIP-KT100-04",
+     "segments": [
+      {
+       "start": 0,
+       "end": 81,
+       "slideTitle": "Mục tiêu buổi học",
+       "bullets": [
+        "Hiểu khái niệm cầu và lượng cầu",
+        "Phân biệt dịch chuyển và di chuyển trên đường cầu",
+        "Xác định điểm cân bằng"
+       ],
+       "transcript": "Chào các bạn, hôm nay chúng ta tìm hiểu cung, cầu và cách thị trường đạt trạng thái cân bằng."
+      },
+      {
+       "start": 81,
+       "end": 201,
+       "slideTitle": "Quy luật cầu",
+       "bullets": [
+        "Giá tăng thì lượng cầu giảm",
+        "Các yếu tố khác không đổi (ceteris paribus)",
+        "Đường cầu dốc xuống"
+       ],
+       "transcript": "Quy luật cầu nói rằng khi giá một hàng hóa tăng, lượng cầu về hàng hóa đó giảm, nếu các yếu tố khác giữ nguyên."
+      },
+      {
+       "start": 201,
+       "end": 322,
+       "slideTitle": "Các yếu tố làm dịch chuyển đường cầu",
+       "bullets": [
+        "Thu nhập",
+        "Giá hàng hóa liên quan",
+        "Thị hiếu và kỳ vọng",
+        "Số lượng người mua"
+       ],
+       "transcript": "Khi thu nhập thay đổi, toàn bộ đường cầu dịch chuyển, chứ không phải chỉ là di chuyển dọc theo đường cầu."
+      },
+      {
+       "start": 322,
+       "end": 429,
+       "slideTitle": "Quy luật cung",
+       "bullets": [
+        "Giá tăng thì lượng cung tăng",
+        "Chi phí đầu vào và công nghệ",
+        "Đường cung dốc lên"
+       ],
+       "transcript": "Ngược lại với cầu, người bán sẵn sàng cung nhiều hơn khi giá cao hơn."
+      },
+      {
+       "start": 429,
+       "end": 558,
+       "slideTitle": "Cân bằng thị trường",
+       "bullets": [
+        "Giao điểm cung và cầu",
+        "Dư thừa và thiếu hụt",
+        "Cơ chế điều chỉnh giá"
+       ],
+       "transcript": "Điểm cân bằng là nơi lượng cung bằng lượng cầu. Nếu giá cao hơn, thị trường dư thừa và giá có xu hướng giảm."
+      },
+      {
+       "start": 558,
+       "end": 639,
+       "slideTitle": "Tóm tắt và câu hỏi ôn tập",
+       "bullets": [
+        "3 câu quiz cuối buổi",
+        "Đọc thêm: Giáo trình chương 2"
+       ],
+       "transcript": "Chúng ta vừa đi qua ba ý chính. Hãy làm quiz cuối buổi để tự kiểm tra."
+      }
+     ],
+     "quiz": [
+      {
+       "id": "q1",
+       "question": "Khi giá cà phê tăng, lượng cầu cà phê sẽ thế nào (các yếu tố khác không đổi)?",
+       "options": [
+        "Tăng",
+        "Giảm",
+        "Không đổi",
+        "Không xác định"
+       ],
+       "answer": 1,
+       "outcomeId": "KQ1",
+       "bloom": "Hiểu"
+      },
+      {
+       "id": "q2",
+       "question": "Yếu tố nào làm dịch chuyển đường cầu?",
+       "options": [
+        "Giá của chính hàng hóa",
+        "Thu nhập người mua",
+        "Chi phí sản xuất",
+        "Công nghệ"
+       ],
+       "answer": 1,
+       "outcomeId": "KQ2",
+       "bloom": "Phân tích"
+      },
+      {
+       "id": "q3",
+       "question": "Giá đang cao hơn giá cân bằng, thị trường ở trạng thái nào?",
+       "options": [
+        "Thiếu hụt",
+        "Dư thừa",
+        "Cân bằng",
+        "Độc quyền"
+       ],
+       "answer": 1,
+       "outcomeId": "KQ2",
+       "bloom": "Vận dụng"
+      }
+     ]
+    },
+    {
+     "id": "kt100-b5",
+     "week": 5,
+     "title": "Thuế và trợ cấp",
+     "outcomeIds": [
+      "KQ2",
+      "KQ3"
+     ],
+     "sourceRefs": [
+      "Giáo trình KTVM, chương 5",
+      "Slide tuần 5"
+     ],
+     "state": "da-dang",
+     "aiGenerated": true,
+     "durationSec": 692,
+     "clipId": "CLIP-KT100-05",
+     "segments": [
+      {
+       "start": 0,
+       "end": 87,
+       "slideTitle": "Mục tiêu buổi học",
+       "bullets": [
+        "Hiểu khái niệm cầu và lượng cầu",
+        "Phân biệt dịch chuyển và di chuyển trên đường cầu",
+        "Xác định điểm cân bằng"
+       ],
+       "transcript": "Chào các bạn, hôm nay chúng ta tìm hiểu cung, cầu và cách thị trường đạt trạng thái cân bằng."
+      },
+      {
+       "start": 87,
+       "end": 218,
+       "slideTitle": "Quy luật cầu",
+       "bullets": [
+        "Giá tăng thì lượng cầu giảm",
+        "Các yếu tố khác không đổi (ceteris paribus)",
+        "Đường cầu dốc xuống"
+       ],
+       "transcript": "Quy luật cầu nói rằng khi giá một hàng hóa tăng, lượng cầu về hàng hóa đó giảm, nếu các yếu tố khác giữ nguyên."
+      },
+      {
+       "start": 218,
+       "end": 349,
+       "slideTitle": "Các yếu tố làm dịch chuyển đường cầu",
+       "bullets": [
+        "Thu nhập",
+        "Giá hàng hóa liên quan",
+        "Thị hiếu và kỳ vọng",
+        "Số lượng người mua"
+       ],
+       "transcript": "Khi thu nhập thay đổi, toàn bộ đường cầu dịch chuyển, chứ không phải chỉ là di chuyển dọc theo đường cầu."
+      },
+      {
+       "start": 349,
+       "end": 464,
+       "slideTitle": "Quy luật cung",
+       "bullets": [
+        "Giá tăng thì lượng cung tăng",
+        "Chi phí đầu vào và công nghệ",
+        "Đường cung dốc lên"
+       ],
+       "transcript": "Ngược lại với cầu, người bán sẵn sàng cung nhiều hơn khi giá cao hơn."
+      },
+      {
+       "start": 464,
+       "end": 605,
+       "slideTitle": "Cân bằng thị trường",
+       "bullets": [
+        "Giao điểm cung và cầu",
+        "Dư thừa và thiếu hụt",
+        "Cơ chế điều chỉnh giá"
+       ],
+       "transcript": "Điểm cân bằng là nơi lượng cung bằng lượng cầu. Nếu giá cao hơn, thị trường dư thừa và giá có xu hướng giảm."
+      },
+      {
+       "start": 605,
+       "end": 692,
+       "slideTitle": "Tóm tắt và câu hỏi ôn tập",
+       "bullets": [
+        "3 câu quiz cuối buổi",
+        "Đọc thêm: Giáo trình chương 2"
+       ],
+       "transcript": "Chúng ta vừa đi qua ba ý chính. Hãy làm quiz cuối buổi để tự kiểm tra."
+      }
+     ],
+     "quiz": [
+      {
+       "id": "q1",
+       "question": "Khi giá cà phê tăng, lượng cầu cà phê sẽ thế nào (các yếu tố khác không đổi)?",
+       "options": [
+        "Tăng",
+        "Giảm",
+        "Không đổi",
+        "Không xác định"
+       ],
+       "answer": 1,
+       "outcomeId": "KQ1",
+       "bloom": "Hiểu"
+      },
+      {
+       "id": "q2",
+       "question": "Yếu tố nào làm dịch chuyển đường cầu?",
+       "options": [
+        "Giá của chính hàng hóa",
+        "Thu nhập người mua",
+        "Chi phí sản xuất",
+        "Công nghệ"
+       ],
+       "answer": 1,
+       "outcomeId": "KQ2",
+       "bloom": "Phân tích"
+      },
+      {
+       "id": "q3",
+       "question": "Giá đang cao hơn giá cân bằng, thị trường ở trạng thái nào?",
+       "options": [
+        "Thiếu hụt",
+        "Dư thừa",
+        "Cân bằng",
+        "Độc quyền"
+       ],
+       "answer": 1,
+       "outcomeId": "KQ2",
+       "bloom": "Vận dụng"
+      }
+     ]
+    },
+    {
+     "id": "kt100-b6",
+     "week": 6,
+     "title": "GDP và tăng trưởng",
+     "outcomeIds": [
+      "KQ2",
+      "KQ3"
+     ],
+     "sourceRefs": [
+      "Giáo trình KTVM, chương 6",
+      "Slide tuần 6"
+     ],
+     "state": "da-dang",
+     "aiGenerated": true,
+     "durationSec": 505,
+     "clipId": "CLIP-KT100-06",
+     "segments": [
+      {
+       "start": 0,
+       "end": 64,
+       "slideTitle": "Mục tiêu buổi học",
+       "bullets": [
+        "Hiểu khái niệm cầu và lượng cầu",
+        "Phân biệt dịch chuyển và di chuyển trên đường cầu",
+        "Xác định điểm cân bằng"
+       ],
+       "transcript": "Chào các bạn, hôm nay chúng ta tìm hiểu cung, cầu và cách thị trường đạt trạng thái cân bằng."
+      },
+      {
+       "start": 64,
+       "end": 159,
+       "slideTitle": "Quy luật cầu",
+       "bullets": [
+        "Giá tăng thì lượng cầu giảm",
+        "Các yếu tố khác không đổi (ceteris paribus)",
+        "Đường cầu dốc xuống"
+       ],
+       "transcript": "Quy luật cầu nói rằng khi giá một hàng hóa tăng, lượng cầu về hàng hóa đó giảm, nếu các yếu tố khác giữ nguyên."
+      },
+      {
+       "start": 159,
+       "end": 255,
+       "slideTitle": "Các yếu tố làm dịch chuyển đường cầu",
+       "bullets": [
+        "Thu nhập",
+        "Giá hàng hóa liên quan",
+        "Thị hiếu và kỳ vọng",
+        "Số lượng người mua"
+       ],
+       "transcript": "Khi thu nhập thay đổi, toàn bộ đường cầu dịch chuyển, chứ không phải chỉ là di chuyển dọc theo đường cầu."
+      },
+      {
+       "start": 255,
+       "end": 339,
+       "slideTitle": "Quy luật cung",
+       "bullets": [
+        "Giá tăng thì lượng cung tăng",
+        "Chi phí đầu vào và công nghệ",
+        "Đường cung dốc lên"
+       ],
+       "transcript": "Ngược lại với cầu, người bán sẵn sàng cung nhiều hơn khi giá cao hơn."
+      },
+      {
+       "start": 339,
+       "end": 441,
+       "slideTitle": "Cân bằng thị trường",
+       "bullets": [
+        "Giao điểm cung và cầu",
+        "Dư thừa và thiếu hụt",
+        "Cơ chế điều chỉnh giá"
+       ],
+       "transcript": "Điểm cân bằng là nơi lượng cung bằng lượng cầu. Nếu giá cao hơn, thị trường dư thừa và giá có xu hướng giảm."
+      },
+      {
+       "start": 441,
+       "end": 505,
+       "slideTitle": "Tóm tắt và câu hỏi ôn tập",
+       "bullets": [
+        "3 câu quiz cuối buổi",
+        "Đọc thêm: Giáo trình chương 2"
+       ],
+       "transcript": "Chúng ta vừa đi qua ba ý chính. Hãy làm quiz cuối buổi để tự kiểm tra."
+      }
+     ],
+     "quiz": [
+      {
+       "id": "q1",
+       "question": "Khi giá cà phê tăng, lượng cầu cà phê sẽ thế nào (các yếu tố khác không đổi)?",
+       "options": [
+        "Tăng",
+        "Giảm",
+        "Không đổi",
+        "Không xác định"
+       ],
+       "answer": 1,
+       "outcomeId": "KQ1",
+       "bloom": "Hiểu"
+      },
+      {
+       "id": "q2",
+       "question": "Yếu tố nào làm dịch chuyển đường cầu?",
+       "options": [
+        "Giá của chính hàng hóa",
+        "Thu nhập người mua",
+        "Chi phí sản xuất",
+        "Công nghệ"
+       ],
+       "answer": 1,
+       "outcomeId": "KQ2",
+       "bloom": "Phân tích"
+      },
+      {
+       "id": "q3",
+       "question": "Giá đang cao hơn giá cân bằng, thị trường ở trạng thái nào?",
+       "options": [
+        "Thiếu hụt",
+        "Dư thừa",
+        "Cân bằng",
+        "Độc quyền"
+       ],
+       "answer": 1,
+       "outcomeId": "KQ2",
+       "bloom": "Vận dụng"
+      }
+     ]
+    },
+    {
+     "id": "kt100-b7",
+     "week": 7,
+     "title": "Lạm phát và thất nghiệp",
+     "outcomeIds": [
+      "KQ3",
+      "KQ4"
+     ],
+     "sourceRefs": [
+      "Giáo trình KTVM, chương 7",
+      "Slide tuần 7"
+     ],
+     "state": "da-dang",
+     "aiGenerated": true,
+     "durationSec": 558,
+     "clipId": "CLIP-KT100-07",
+     "segments": [
+      {
+       "start": 0,
+       "end": 70,
+       "slideTitle": "Mục tiêu buổi học",
+       "bullets": [
+        "Hiểu khái niệm cầu và lượng cầu",
+        "Phân biệt dịch chuyển và di chuyển trên đường cầu",
+        "Xác định điểm cân bằng"
+       ],
+       "transcript": "Chào các bạn, hôm nay chúng ta tìm hiểu cung, cầu và cách thị trường đạt trạng thái cân bằng."
+      },
+      {
+       "start": 70,
+       "end": 176,
+       "slideTitle": "Quy luật cầu",
+       "bullets": [
+        "Giá tăng thì lượng cầu giảm",
+        "Các yếu tố khác không đổi (ceteris paribus)",
+        "Đường cầu dốc xuống"
+       ],
+       "transcript": "Quy luật cầu nói rằng khi giá một hàng hóa tăng, lượng cầu về hàng hóa đó giảm, nếu các yếu tố khác giữ nguyên."
+      },
+      {
+       "start": 176,
+       "end": 281,
+       "slideTitle": "Các yếu tố làm dịch chuyển đường cầu",
+       "bullets": [
+        "Thu nhập",
+        "Giá hàng hóa liên quan",
+        "Thị hiếu và kỳ vọng",
+        "Số lượng người mua"
+       ],
+       "transcript": "Khi thu nhập thay đổi, toàn bộ đường cầu dịch chuyển, chứ không phải chỉ là di chuyển dọc theo đường cầu."
+      },
+      {
+       "start": 281,
+       "end": 374,
+       "slideTitle": "Quy luật cung",
+       "bullets": [
+        "Giá tăng thì lượng cung tăng",
+        "Chi phí đầu vào và công nghệ",
+        "Đường cung dốc lên"
+       ],
+       "transcript": "Ngược lại với cầu, người bán sẵn sàng cung nhiều hơn khi giá cao hơn."
+      },
+      {
+       "start": 374,
+       "end": 488,
+       "slideTitle": "Cân bằng thị trường",
+       "bullets": [
+        "Giao điểm cung và cầu",
+        "Dư thừa và thiếu hụt",
+        "Cơ chế điều chỉnh giá"
+       ],
+       "transcript": "Điểm cân bằng là nơi lượng cung bằng lượng cầu. Nếu giá cao hơn, thị trường dư thừa và giá có xu hướng giảm."
+      },
+      {
+       "start": 488,
+       "end": 558,
+       "slideTitle": "Tóm tắt và câu hỏi ôn tập",
+       "bullets": [
+        "3 câu quiz cuối buổi",
+        "Đọc thêm: Giáo trình chương 2"
+       ],
+       "transcript": "Chúng ta vừa đi qua ba ý chính. Hãy làm quiz cuối buổi để tự kiểm tra."
+      }
+     ],
+     "quiz": [
+      {
+       "id": "q1",
+       "question": "Khi giá cà phê tăng, lượng cầu cà phê sẽ thế nào (các yếu tố khác không đổi)?",
+       "options": [
+        "Tăng",
+        "Giảm",
+        "Không đổi",
+        "Không xác định"
+       ],
+       "answer": 1,
+       "outcomeId": "KQ1",
+       "bloom": "Hiểu"
+      },
+      {
+       "id": "q2",
+       "question": "Yếu tố nào làm dịch chuyển đường cầu?",
+       "options": [
+        "Giá của chính hàng hóa",
+        "Thu nhập người mua",
+        "Chi phí sản xuất",
+        "Công nghệ"
+       ],
+       "answer": 1,
+       "outcomeId": "KQ2",
+       "bloom": "Phân tích"
+      },
+      {
+       "id": "q3",
+       "question": "Giá đang cao hơn giá cân bằng, thị trường ở trạng thái nào?",
+       "options": [
+        "Thiếu hụt",
+        "Dư thừa",
+        "Cân bằng",
+        "Độc quyền"
+       ],
+       "answer": 1,
+       "outcomeId": "KQ2",
+       "bloom": "Vận dụng"
+      }
+     ]
+    },
+    {
+     "id": "kt100-b8",
+     "week": 8,
+     "title": "Tiền tệ và ngân hàng",
+     "outcomeIds": [
+      "KQ3",
+      "KQ4"
+     ],
+     "sourceRefs": [
+      "Giáo trình KTVM, chương 8",
+      "Slide tuần 8"
+     ],
+     "state": "da-dang",
+     "aiGenerated": true,
+     "durationSec": 611,
+     "clipId": "CLIP-KT100-08",
+     "segments": [
+      {
+       "start": 0,
+       "end": 77,
+       "slideTitle": "Mục tiêu buổi học",
+       "bullets": [
+        "Hiểu khái niệm cầu và lượng cầu",
+        "Phân biệt dịch chuyển và di chuyển trên đường cầu",
+        "Xác định điểm cân bằng"
+       ],
+       "transcript": "Chào các bạn, hôm nay chúng ta tìm hiểu cung, cầu và cách thị trường đạt trạng thái cân bằng."
+      },
+      {
+       "start": 77,
+       "end": 192,
+       "slideTitle": "Quy luật cầu",
+       "bullets": [
+        "Giá tăng thì lượng cầu giảm",
+        "Các yếu tố khác không đổi (ceteris paribus)",
+        "Đường cầu dốc xuống"
+       ],
+       "transcript": "Quy luật cầu nói rằng khi giá một hàng hóa tăng, lượng cầu về hàng hóa đó giảm, nếu các yếu tố khác giữ nguyên."
+      },
+      {
+       "start": 192,
+       "end": 308,
+       "slideTitle": "Các yếu tố làm dịch chuyển đường cầu",
+       "bullets": [
+        "Thu nhập",
+        "Giá hàng hóa liên quan",
+        "Thị hiếu và kỳ vọng",
+        "Số lượng người mua"
+       ],
+       "transcript": "Khi thu nhập thay đổi, toàn bộ đường cầu dịch chuyển, chứ không phải chỉ là di chuyển dọc theo đường cầu."
+      },
+      {
+       "start": 308,
+       "end": 410,
+       "slideTitle": "Quy luật cung",
+       "bullets": [
+        "Giá tăng thì lượng cung tăng",
+        "Chi phí đầu vào và công nghệ",
+        "Đường cung dốc lên"
+       ],
+       "transcript": "Ngược lại với cầu, người bán sẵn sàng cung nhiều hơn khi giá cao hơn."
+      },
+      {
+       "start": 410,
+       "end": 534,
+       "slideTitle": "Cân bằng thị trường",
+       "bullets": [
+        "Giao điểm cung và cầu",
+        "Dư thừa và thiếu hụt",
+        "Cơ chế điều chỉnh giá"
+       ],
+       "transcript": "Điểm cân bằng là nơi lượng cung bằng lượng cầu. Nếu giá cao hơn, thị trường dư thừa và giá có xu hướng giảm."
+      },
+      {
+       "start": 534,
+       "end": 611,
+       "slideTitle": "Tóm tắt và câu hỏi ôn tập",
+       "bullets": [
+        "3 câu quiz cuối buổi",
+        "Đọc thêm: Giáo trình chương 2"
+       ],
+       "transcript": "Chúng ta vừa đi qua ba ý chính. Hãy làm quiz cuối buổi để tự kiểm tra."
+      }
+     ],
+     "quiz": [
+      {
+       "id": "q1",
+       "question": "Khi giá cà phê tăng, lượng cầu cà phê sẽ thế nào (các yếu tố khác không đổi)?",
+       "options": [
+        "Tăng",
+        "Giảm",
+        "Không đổi",
+        "Không xác định"
+       ],
+       "answer": 1,
+       "outcomeId": "KQ1",
+       "bloom": "Hiểu"
+      },
+      {
+       "id": "q2",
+       "question": "Yếu tố nào làm dịch chuyển đường cầu?",
+       "options": [
+        "Giá của chính hàng hóa",
+        "Thu nhập người mua",
+        "Chi phí sản xuất",
+        "Công nghệ"
+       ],
+       "answer": 1,
+       "outcomeId": "KQ2",
+       "bloom": "Phân tích"
+      },
+      {
+       "id": "q3",
+       "question": "Giá đang cao hơn giá cân bằng, thị trường ở trạng thái nào?",
+       "options": [
+        "Thiếu hụt",
+        "Dư thừa",
+        "Cân bằng",
+        "Độc quyền"
+       ],
+       "answer": 1,
+       "outcomeId": "KQ2",
+       "bloom": "Vận dụng"
+      }
+     ]
+    },
+    {
+     "id": "kt100-b9",
+     "week": 9,
+     "title": "Thương mại quốc tế",
+     "outcomeIds": [
+      "KQ3",
+      "KQ4"
+     ],
+     "sourceRefs": [
+      "Giáo trình KTVM, chương 9",
+      "Slide tuần 9"
+     ],
+     "state": "da-dang",
+     "aiGenerated": true,
+     "durationSec": 664,
+     "clipId": "CLIP-KT100-09",
+     "segments": [
+      {
+       "start": 0,
+       "end": 84,
+       "slideTitle": "Mục tiêu buổi học",
+       "bullets": [
+        "Hiểu khái niệm cầu và lượng cầu",
+        "Phân biệt dịch chuyển và di chuyển trên đường cầu",
+        "Xác định điểm cân bằng"
+       ],
+       "transcript": "Chào các bạn, hôm nay chúng ta tìm hiểu cung, cầu và cách thị trường đạt trạng thái cân bằng."
+      },
+      {
+       "start": 84,
+       "end": 209,
+       "slideTitle": "Quy luật cầu",
+       "bullets": [
+        "Giá tăng thì lượng cầu giảm",
+        "Các yếu tố khác không đổi (ceteris paribus)",
+        "Đường cầu dốc xuống"
+       ],
+       "transcript": "Quy luật cầu nói rằng khi giá một hàng hóa tăng, lượng cầu về hàng hóa đó giảm, nếu các yếu tố khác giữ nguyên."
+      },
+      {
+       "start": 209,
+       "end": 335,
+       "slideTitle": "Các yếu tố làm dịch chuyển đường cầu",
+       "bullets": [
+        "Thu nhập",
+        "Giá hàng hóa liên quan",
+        "Thị hiếu và kỳ vọng",
+        "Số lượng người mua"
+       ],
+       "transcript": "Khi thu nhập thay đổi, toàn bộ đường cầu dịch chuyển, chứ không phải chỉ là di chuyển dọc theo đường cầu."
+      },
+      {
+       "start": 335,
+       "end": 445,
+       "slideTitle": "Quy luật cung",
+       "bullets": [
+        "Giá tăng thì lượng cung tăng",
+        "Chi phí đầu vào và công nghệ",
+        "Đường cung dốc lên"
+       ],
+       "transcript": "Ngược lại với cầu, người bán sẵn sàng cung nhiều hơn khi giá cao hơn."
+      },
+      {
+       "start": 445,
+       "end": 580,
+       "slideTitle": "Cân bằng thị trường",
+       "bullets": [
+        "Giao điểm cung và cầu",
+        "Dư thừa và thiếu hụt",
+        "Cơ chế điều chỉnh giá"
+       ],
+       "transcript": "Điểm cân bằng là nơi lượng cung bằng lượng cầu. Nếu giá cao hơn, thị trường dư thừa và giá có xu hướng giảm."
+      },
+      {
+       "start": 580,
+       "end": 664,
+       "slideTitle": "Tóm tắt và câu hỏi ôn tập",
+       "bullets": [
+        "3 câu quiz cuối buổi",
+        "Đọc thêm: Giáo trình chương 2"
+       ],
+       "transcript": "Chúng ta vừa đi qua ba ý chính. Hãy làm quiz cuối buổi để tự kiểm tra."
+      }
+     ],
+     "quiz": [
+      {
+       "id": "q1",
+       "question": "Khi giá cà phê tăng, lượng cầu cà phê sẽ thế nào (các yếu tố khác không đổi)?",
+       "options": [
+        "Tăng",
+        "Giảm",
+        "Không đổi",
+        "Không xác định"
+       ],
+       "answer": 1,
+       "outcomeId": "KQ1",
+       "bloom": "Hiểu"
+      },
+      {
+       "id": "q2",
+       "question": "Yếu tố nào làm dịch chuyển đường cầu?",
+       "options": [
+        "Giá của chính hàng hóa",
+        "Thu nhập người mua",
+        "Chi phí sản xuất",
+        "Công nghệ"
+       ],
+       "answer": 1,
+       "outcomeId": "KQ2",
+       "bloom": "Phân tích"
+      },
+      {
+       "id": "q3",
+       "question": "Giá đang cao hơn giá cân bằng, thị trường ở trạng thái nào?",
+       "options": [
+        "Thiếu hụt",
+        "Dư thừa",
+        "Cân bằng",
+        "Độc quyền"
+       ],
+       "answer": 1,
+       "outcomeId": "KQ2",
+       "bloom": "Vận dụng"
+      }
+     ]
+    }
+   ],
+   "updatedAt": "2026-10-15",
+   "learners": 126
+  },
+  {
+   "id": "qt110",
+   "code": "QT110",
+   "title": "Kinh tế tuần hoàn trong chuỗi cung ứng",
+   "audience": "Học viên cao học Quản trị kinh doanh",
+   "weeks": 9,
+   "status": "nhap",
+   "step": "tai-lieu",
+   "instructorId": "gv1",
+   "outcomes": [],
+   "documents": [],
+   "lessons": [
+    {
+     "id": "qt110-b1",
+     "week": 1,
+     "title": "Buổi 1 (chưa đặt tên)",
+     "outcomeIds": [
+      "KQ1"
+     ],
+     "sourceRefs": [],
+     "state": "chua-tao",
+     "aiGenerated": false,
+     "durationSec": 0,
+     "segments": [],
+     "quiz": []
+    },
+    {
+     "id": "qt110-b2",
+     "week": 2,
+     "title": "Buổi 2 (chưa đặt tên)",
+     "outcomeIds": [
+      "KQ1"
+     ],
+     "sourceRefs": [],
+     "state": "chua-tao",
+     "aiGenerated": false,
+     "durationSec": 0,
+     "segments": [],
+     "quiz": []
+    },
+    {
+     "id": "qt110-b3",
+     "week": 3,
+     "title": "Buổi 3 (chưa đặt tên)",
+     "outcomeIds": [
+      "KQ1"
+     ],
+     "sourceRefs": [],
+     "state": "chua-tao",
+     "aiGenerated": false,
+     "durationSec": 0,
+     "segments": [],
+     "quiz": []
+    },
+    {
+     "id": "qt110-b4",
+     "week": 4,
+     "title": "Buổi 4 (chưa đặt tên)",
+     "outcomeIds": [
+      "KQ2",
+      "KQ3"
+     ],
+     "sourceRefs": [],
+     "state": "chua-tao",
+     "aiGenerated": false,
+     "durationSec": 0,
+     "segments": [],
+     "quiz": []
+    },
+    {
+     "id": "qt110-b5",
+     "week": 5,
+     "title": "Buổi 5 (chưa đặt tên)",
+     "outcomeIds": [
+      "KQ2",
+      "KQ3"
+     ],
+     "sourceRefs": [],
+     "state": "chua-tao",
+     "aiGenerated": false,
+     "durationSec": 0,
+     "segments": [],
+     "quiz": []
+    },
+    {
+     "id": "qt110-b6",
+     "week": 6,
+     "title": "Buổi 6 (chưa đặt tên)",
+     "outcomeIds": [
+      "KQ2",
+      "KQ3"
+     ],
+     "sourceRefs": [],
+     "state": "chua-tao",
+     "aiGenerated": false,
+     "durationSec": 0,
+     "segments": [],
+     "quiz": []
+    },
+    {
+     "id": "qt110-b7",
+     "week": 7,
+     "title": "Buổi 7 (chưa đặt tên)",
+     "outcomeIds": [
+      "KQ3",
+      "KQ4"
+     ],
+     "sourceRefs": [],
+     "state": "chua-tao",
+     "aiGenerated": false,
+     "durationSec": 0,
+     "segments": [],
+     "quiz": []
+    },
+    {
+     "id": "qt110-b8",
+     "week": 8,
+     "title": "Buổi 8 (chưa đặt tên)",
+     "outcomeIds": [
+      "KQ3",
+      "KQ4"
+     ],
+     "sourceRefs": [],
+     "state": "chua-tao",
+     "aiGenerated": false,
+     "durationSec": 0,
+     "segments": [],
+     "quiz": []
+    },
+    {
+     "id": "qt110-b9",
+     "week": 9,
+     "title": "Buổi 9 (chưa đặt tên)",
+     "outcomeIds": [
+      "KQ3",
+      "KQ4"
+     ],
+     "sourceRefs": [],
+     "state": "chua-tao",
+     "aiGenerated": false,
+     "durationSec": 0,
+     "segments": [],
+     "quiz": []
+    }
+   ],
+   "updatedAt": "2026-11-03",
+   "learners": 0
+  }
+ ],
+ "questions": [
+  {
+   "id": "cq1",
+   "courseId": "kt100",
+   "lessonId": "kt100-b1",
+   "clipId": "CLIP-KT100-01",
+   "timestampSec": 187,
+   "learnerName": "Trần Hoài Nam",
+   "text": "Thầy cho em hỏi, vì sao thu nhập tăng mà cầu hàng thứ cấp lại giảm ạ?",
+   "createdAt": "2026-11-04 09:12",
+   "status": "chua-tra-loi",
+   "replies": []
+  },
+  {
+   "id": "cq2",
+   "courseId": "kt100",
+   "lessonId": "kt100-b1",
+   "clipId": "CLIP-KT100-01",
+   "timestampSec": 352,
+   "learnerName": "Lê Thu Hà",
+   "text": "Ví dụ dư thừa ở phút này có áp dụng cho thị trường lúa gạo không ạ?",
+   "createdAt": "2026-11-04 08:40",
+   "status": "chua-tra-loi",
+   "replies": []
+  },
+  {
+   "id": "cq3",
+   "courseId": "kt100",
+   "lessonId": "kt100-b2",
+   "clipId": "CLIP-KT100-02",
+   "timestampSec": 95,
+   "learnerName": "Phạm Quốc Bảo",
+   "text": "Cà phê và đường là hàng bổ sung, vậy giá đường tăng thì cầu cà phê giảm đúng không ạ?",
+   "createdAt": "2026-11-03 21:05",
+   "status": "chua-tra-loi",
+   "replies": []
+  },
+  {
+   "id": "cq4",
+   "courseId": "kt100",
+   "lessonId": "kt100-b3",
+   "clipId": "CLIP-KT100-03",
+   "timestampSec": 410,
+   "learnerName": "Võ Ngọc Lan",
+   "text": "Nếu độ co giãn bằng 1 thì tăng giá không làm đổi doanh thu đúng không ạ?",
+   "createdAt": "2026-11-02 14:30",
+   "status": "da-tra-loi",
+   "replies": [
+    {
+     "author": "TS. Nguyễn Minh Anh",
+     "text": "Đúng rồi em, đó là cầu co giãn đơn vị. Xem lại ví dụ ở slide 4 để thấy doanh thu không đổi.",
+     "at": "2026-11-02 19:10",
+     "fromInstructor": true
+    }
+   ]
+  }
+ ],
+ "notifications": [
+  {
+   "id": "n1",
+   "forRole": "hoc-vien",
+   "text": "Giảng viên đã trả lời câu hỏi của bạn tại phút 06:50, Buổi 3",
+   "link": "/hoc/kt100/kt100-b3?t=410",
+   "at": "2026-11-02 19:10",
+   "read": false
+  }
+ ]
+}

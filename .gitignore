@@ -1,0 +1,11 @@
+node_modules/
+dist/
+__pycache__/
+*.pyc
+.venv/
+*.tsbuildinfo
+# Dữ liệu và bí mật chỉ nằm trên máy / host, không đưa lên GitHub
+server/data/
+server/db-url.txt
+server/.env
+.env

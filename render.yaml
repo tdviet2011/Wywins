@@ -1,0 +1,18 @@
+# Cấu hình Render (Blueprint). Các biến có sync:false phải được điền tay trên trang Render.
+services:
+  - type: web
+    name: mooc-tro-ly-gv
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/health
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SERVICE_KEY
+        sync: false
+      - key: SUPABASE_BUCKET
+        value: mooc-files
+      - key: SEED_DEMO_USERS
+        value: "0"
