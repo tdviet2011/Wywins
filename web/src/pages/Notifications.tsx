@@ -15,7 +15,7 @@ export default function Notifications() {
       <div style={{ maxWidth: 720 }}>
         <Card flush>
           {notifications.length === 0 ? <Empty icon={<Bell size={28} strokeWidth={1.3} />} title="Chưa có thông báo" /> : notifications.map((n) => (
-            <Link key={n.id} to={n.link} className="list-item" onClick={() => api.markRead(user!.role).then(refresh)}>
+            <Link key={n.id} to={n.link} className="list-item" onClick={() => api.markOneRead(n.id).then(refresh)}>
               <div style={{ flex: 1 }}><h4>{n.text}</h4><p className="small muted">{n.at}</p></div>
               {!n.read && <span className="badge ok">Mới</span>}
             </Link>

@@ -31,7 +31,7 @@
   --accent-softer: #ebf9fc;
   --accent-line: #8dd5e4;
 
-  --ok: #0f8a5f;
+  --ok: #0b7a53; /* đậm hơn để đạt AA trên nền --ok-soft */
   --ok-soft: #e4f6ee;
   --ok-line: #a3dcc2;
   --warn: #99580a;

@@ -6,6 +6,7 @@ import { PageFrame } from '@/layout/PageFrame';
 import { PageHead, Card, Empty } from '@/components/ui';
 import { DocTable } from '@/components/DocTable';
 import { UploadBox } from '@/components/UploadBox';
+import { DocVersionTools, useDocVersions } from '@/components/DocVersionTools';
 import { useApp } from '@/services/store/AppStore';
 import { api } from '@/services/api';
 
@@ -18,6 +19,7 @@ export default function Documents() {
   const [rights, setRights] = useState(false);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
+  const [versions] = useDocVersions(); // số phiên bản tài liệu (v1 → v2)
   const dest = target || courses[0]?.id || '';
   const list = documents.filter((d) => (!filter || d.courseId === filter) && d.name.toLowerCase().includes(q.toLowerCase()));
 
@@ -52,7 +54,7 @@ export default function Documents() {
               <span className="small muted">{list.length} tệp</span>
             </div>
             {list.length === 0 ? <Empty title="Chưa có tài liệu nào">Nhập tệp ở khung phía trên.</Empty>
-              : <DocTable docs={list} showCourse onDelete={async (d) => { if (window.confirm(`Xóa "${d.name}"?`)) { await api.deleteDocument(d.id); await refresh(); } }} />}
+              : <DocTable docs={list} showCourse extra={(d) => <DocVersionTools doc={d} versions={versions} />} onDelete={async (d) => { if (window.confirm(`Xóa "${d.name}"?`)) { await api.deleteDocument(d.id); await refresh(); } }} />}
           </Card>
         </div>
       )}

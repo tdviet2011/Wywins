@@ -1,7 +1,8 @@
 // BƯỚC 1 - Tài liệu: tải tài liệu gốc hoặc chọn từ kho, rồi tạo lộ trình các buổi từ tài liệu.
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { Sparkles, Plus } from 'lucide-react';
+import { Link, useNavigate } from 'react-router-dom';
+import { Sparkles, Plus, FileDiff } from 'lucide-react';
+import { DocVersionTools, useDocVersions } from '@/components/DocVersionTools';
 import { PageFrame } from '@/layout/PageFrame';
 import { PageHead, Card, Empty } from '@/components/ui';
 import { CourseStepper } from '@/components/CourseStepper';
@@ -21,6 +22,7 @@ function Inner({ course }: { course: Course }) {
   const [pick, setPick] = useState(false);
   const [err, setErr] = useState('');
   const own = course.documents;
+  const [versions] = useDocVersions(); // số phiên bản tài liệu (v1 → v2)
   const library = documents.filter((d) => d.courseId !== course.id && !own.some((o) => (d.hasFile && o.name === d.name && o.sizeKb === d.sizeKb)));
 
   const upload = async (files: File[]) => {
@@ -64,9 +66,9 @@ function Inner({ course }: { course: Course }) {
                 : <DocTable docs={library} showCourse extra={(d) => <button className="btn sm" disabled={!d.hasFile} onClick={async () => { try { await api.attachDocument(course.id, d.id); await refresh(); } catch (x) { setErr((x as Error).message); } }}>Dùng cho khóa này</button>} />}
             </Card>
           )}
-          <Card title="Tài liệu của khóa" sub={`${own.length} tệp`} flush>
+          <Card title="Tài liệu của khóa" sub={`${own.length} tệp`} aside={<Link to={`/khoa-hoc/${course.id}/ra-soat`} className="btn sm ghost"><FileDiff size={14} />Rà soát học liệu</Link>} flush>
             {own.length === 0 ? <Empty title="Chưa có tài liệu">Nhập tệp ở trên hoặc chọn từ kho.</Empty>
-              : <DocTable docs={own} onDelete={async (d) => { await api.deleteDocument(d.id); await refresh(); }} />}
+              : <DocTable docs={own} extra={(d) => <DocVersionTools doc={d} versions={versions} />} onDelete={async (d) => { await api.deleteDocument(d.id); await refresh(); }} />}
           </Card>
         </div>
         <Card title="Bước tiếp theo">

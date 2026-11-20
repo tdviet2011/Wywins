@@ -385,7 +385,9 @@ def build_router(current_user, resolve_user) -> APIRouter:
     def create(body: TableIn, user: m.User = Depends(any_member), db: Session = Depends(get_db)):
         name = " ".join(body.name.split())
         if len(name) < 2: raise HTTPException(400, "Hãy đặt tên cho bàn")
-        if body.courseId and not db.get(m.Course, body.courseId): raise HTTPException(400, "Không tìm thấy khóa học")
+        c = db.get(m.Course, body.courseId) if body.courseId else None
+        # Chỉ gắn được khóa đã xuất bản hoặc khóa của chính mình (tránh lộ tên khóa chưa công bố của giảng viên khác)
+        if body.courseId and (not c or (c.status != "da-xuat-ban" and c.instructor_id != user.id)): raise HTTPException(400, "Không tìm thấy khóa học")
         pw = clean_pw(body.password)
         leave_all(db, user)
         t = m.StudyTable(id="b" + uuid.uuid4().hex[:8], name=name[:60], course_id=body.courseId or None, owner_id=user.id, created_at=iso(utcnow()), capacity=6,

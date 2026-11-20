@@ -321,7 +321,114 @@
        "outcomeId": "KQ2",
        "bloom": "Vận dụng"
       }
-     ]
+     ],
+     "conceptMap": {
+      "aiGenerated": false,
+      "updatedAt": "2026-11-01 09:00",
+      "nodes": [
+       {
+        "id": "cau",
+        "label": "Cầu",
+        "explain": "Cầu là lượng hàng hóa người mua muốn và có khả năng mua ở mỗi mức giá, trong một thời gian nhất định. Quy luật cầu: giá tăng thì lượng cầu giảm (các yếu tố khác không đổi), nên đường cầu dốc xuống.",
+        "examples": [
+         "Giá cà phê tăng từ 25.000đ lên 35.000đ/ly, sinh viên mua ít đi: lượng cầu giảm từ 120 xuống 80 ly/ngày.",
+         "Hàm cầu tuyến tính: Qd = 200 − 4P (P tính bằng nghìn đồng)."
+        ],
+        "segIdx": 1,
+        "quizIdx": [
+         0
+        ]
+       },
+       {
+        "id": "yeu-to",
+        "label": "Yếu tố dịch chuyển cầu",
+        "explain": "Thu nhập, giá hàng hóa liên quan, thị hiếu, kỳ vọng và số người mua làm cả đường cầu dịch chuyển: sang phải khi cầu tăng, sang trái khi cầu giảm. Giá của chính hàng hóa chỉ làm di chuyển dọc theo đường cầu.",
+        "examples": [
+         "Thu nhập sinh viên tăng: ở mọi mức giá đều mua nhiều trà sữa hơn, đường cầu dịch sang phải.",
+         "Giá cà phê tăng làm cầu về trà (hàng thay thế) tăng."
+        ],
+        "segIdx": 2,
+        "quizIdx": [
+         1
+        ]
+       },
+       {
+        "id": "cung",
+        "label": "Cung",
+        "explain": "Cung là lượng hàng hóa người bán muốn và có khả năng bán ở mỗi mức giá. Quy luật cung: giá tăng thì lượng cung tăng, nên đường cung dốc lên. Chi phí đầu vào và công nghệ làm dịch chuyển đường cung.",
+        "examples": [
+         "Giá thanh long tăng, nhà vườn thu hoạch và đưa ra chợ nhiều hơn.",
+         "Hàm cung tuyến tính: Qs = −40 + 6P."
+        ],
+        "segIdx": 3,
+        "quizIdx": []
+       },
+       {
+        "id": "can-bang",
+        "label": "Cân bằng",
+        "explain": "Thị trường cân bằng tại giao điểm của đường cung và đường cầu, nơi lượng cung bằng lượng cầu: Qs = Qd. Mức giá đó là giá cân bằng P*, lượng tương ứng là Q*.",
+        "examples": [
+         "Với Qd = 200 − 4P và Qs = −40 + 6P: cho Qs = Qd ⇒ 200 − 4P = −40 + 6P ⇒ P* = 24, Q* = 104.",
+         "Chợ chiều: người bán hạ giá dần tới khi lượng rau bán ra vừa bằng lượng khách muốn mua."
+        ],
+        "segIdx": 4,
+        "quizIdx": [
+         2
+        ]
+       },
+       {
+        "id": "du-cung",
+        "label": "Dư cung",
+        "explain": "Khi giá cao hơn giá cân bằng, lượng cung lớn hơn lượng cầu (Qs > Qd): thị trường dư thừa. Hàng tồn đọng buộc người bán giảm giá, đưa thị trường về cân bằng.",
+        "examples": [
+         "Với ví dụ trên, nếu P = 30: Qd = 80, Qs = 140 ⇒ dư thừa 60 đơn vị.",
+         "Mùa dưa hấu rộ mà giá vẫn giữ cao, dưa ế, thương lái phải hạ giá."
+        ],
+        "segIdx": 4,
+        "quizIdx": [
+         2
+        ]
+       },
+       {
+        "id": "thieu-hut",
+        "label": "Thiếu hụt",
+        "explain": "Khi giá thấp hơn giá cân bằng, lượng cầu lớn hơn lượng cung (Qd > Qs). Người mua tranh nhau mua làm giá bị đẩy lên, đưa thị trường về cân bằng.",
+        "examples": [
+         "Với ví dụ trên, nếu P = 20: Qd = 120, Qs = 80 ⇒ thiếu hụt 40 đơn vị.",
+         "Vé tàu Tết bán giá cố định thấp: hết vé rất nhanh, xuất hiện vé chợ đen giá cao."
+        ],
+        "segIdx": 4,
+        "quizIdx": []
+       }
+      ],
+      "edges": [
+       {
+        "from": "yeu-to",
+        "to": "cau",
+        "label": "làm dịch chuyển"
+       },
+       {
+        "from": "cau",
+        "to": "can-bang",
+        "label": "giao nhau"
+       },
+       {
+        "from": "cung",
+        "to": "can-bang",
+        "label": "giao nhau"
+       },
+       {
+        "from": "can-bang",
+        "to": "du-cung",
+        "label": "giá > P*"
+       },
+       {
+        "from": "can-bang",
+        "to": "thieu-hut",
+        "label": "giá < P*"
+       }
+      ]
+     }
     },
     {
      "id": "kt101-b3",
@@ -1363,7 +1470,114 @@
        "outcomeId": "KQ2",
        "bloom": "Vận dụng"
       }
-     ]
+     ],
+     "conceptMap": {
+      "aiGenerated": false,
+      "updatedAt": "2026-11-01 09:00",
+      "nodes": [
+       {
+        "id": "cau",
+        "label": "Cầu",
+        "explain": "Cầu là lượng hàng hóa người mua muốn và có khả năng mua ở mỗi mức giá, trong một thời gian nhất định. Quy luật cầu: giá tăng thì lượng cầu giảm (các yếu tố khác không đổi), nên đường cầu dốc xuống.",
+        "examples": [
+         "Giá cà phê tăng từ 25.000đ lên 35.000đ/ly, sinh viên mua ít đi: lượng cầu giảm từ 120 xuống 80 ly/ngày.",
+         "Hàm cầu tuyến tính: Qd = 200 − 4P (P tính bằng nghìn đồng)."
+        ],
+        "segIdx": 1,
+        "quizIdx": [
+         0
+        ]
+       },
+       {
+        "id": "yeu-to",
+        "label": "Yếu tố dịch chuyển cầu",
+        "explain": "Thu nhập, giá hàng hóa liên quan, thị hiếu, kỳ vọng và số người mua làm cả đường cầu dịch chuyển: sang phải khi cầu tăng, sang trái khi cầu giảm. Giá của chính hàng hóa chỉ làm di chuyển dọc theo đường cầu.",
+        "examples": [
+         "Thu nhập sinh viên tăng: ở mọi mức giá đều mua nhiều trà sữa hơn, đường cầu dịch sang phải.",
+         "Giá cà phê tăng làm cầu về trà (hàng thay thế) tăng."
+        ],
+        "segIdx": 2,
+        "quizIdx": [
+         1
+        ]
+       },
+       {
+        "id": "cung",
+        "label": "Cung",
+        "explain": "Cung là lượng hàng hóa người bán muốn và có khả năng bán ở mỗi mức giá. Quy luật cung: giá tăng thì lượng cung tăng, nên đường cung dốc lên. Chi phí đầu vào và công nghệ làm dịch chuyển đường cung.",
+        "examples": [
+         "Giá thanh long tăng, nhà vườn thu hoạch và đưa ra chợ nhiều hơn.",
+         "Hàm cung tuyến tính: Qs = −40 + 6P."
+        ],
+        "segIdx": 3,
+        "quizIdx": []
+       },
+       {
+        "id": "can-bang",
+        "label": "Cân bằng",
+        "explain": "Thị trường cân bằng tại giao điểm của đường cung và đường cầu, nơi lượng cung bằng lượng cầu: Qs = Qd. Mức giá đó là giá cân bằng P*, lượng tương ứng là Q*.",
+        "examples": [
+         "Với Qd = 200 − 4P và Qs = −40 + 6P: cho Qs = Qd ⇒ 200 − 4P = −40 + 6P ⇒ P* = 24, Q* = 104.",
+         "Chợ chiều: người bán hạ giá dần tới khi lượng rau bán ra vừa bằng lượng khách muốn mua."
+        ],
+        "segIdx": 4,
+        "quizIdx": [
+         2
+        ]
+       },
+       {
+        "id": "du-cung",
+        "label": "Dư cung",
+        "explain": "Khi giá cao hơn giá cân bằng, lượng cung lớn hơn lượng cầu (Qs > Qd): thị trường dư thừa. Hàng tồn đọng buộc người bán giảm giá, đưa thị trường về cân bằng.",
+        "examples": [
+         "Với ví dụ trên, nếu P = 30: Qd = 80, Qs = 140 ⇒ dư thừa 60 đơn vị.",
+         "Mùa dưa hấu rộ mà giá vẫn giữ cao, dưa ế, thương lái phải hạ giá."
+        ],
+        "segIdx": 4,
+        "quizIdx": [
+         2
+        ]
+       },
+       {
+        "id": "thieu-hut",
+        "label": "Thiếu hụt",
+        "explain": "Khi giá thấp hơn giá cân bằng, lượng cầu lớn hơn lượng cung (Qd > Qs). Người mua tranh nhau mua làm giá bị đẩy lên, đưa thị trường về cân bằng.",
+        "examples": [
+         "Với ví dụ trên, nếu P = 20: Qd = 120, Qs = 80 ⇒ thiếu hụt 40 đơn vị.",
+         "Vé tàu Tết bán giá cố định thấp: hết vé rất nhanh, xuất hiện vé chợ đen giá cao."
+        ],
+        "segIdx": 4,
+        "quizIdx": []
+       }
+      ],
+      "edges": [
+       {
+        "from": "yeu-to",
+        "to": "cau",
+        "label": "làm dịch chuyển"
+       },
+       {
+        "from": "cau",
+        "to": "can-bang",
+        "label": "giao nhau"
+       },
+       {
+        "from": "cung",
+        "to": "can-bang",
+        "label": "giao nhau"
+       },
+       {
+        "from": "can-bang",
+        "to": "du-cung",
+        "label": "giá > P*"
+       },
+       {
+        "from": "can-bang",
+        "to": "thieu-hut",
+        "label": "giá < P*"
+       }
+      ]
+     }
     },
     {
      "id": "kt100-b2",

@@ -1,0 +1,50 @@
+/* THĂM DÒ NHANH: thẻ thăm dò, thanh kết quả ngang, nút chọn đáp án, gợi ý hành động. Dùng token màu ở tokens.css. */
+.poll-block { padding: 16px 20px; display: flex; flex-direction: column; gap: 12px; }
+.poll-card { border: 1px solid var(--border); border-radius: var(--r); background: var(--surface); padding: 14px 16px; }
+.poll-card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+.poll-q { font-size: 14.5px; line-height: 1.4; overflow-wrap: anywhere; }
+.poll-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+.poll-form { margin-top: 12px; }
+.poll-form .field { gap: 8px; }
+.poll-empty { display: flex; align-items: center; gap: 10px; padding: 14px; border: 1px dashed var(--border-strong); border-radius: var(--r); color: var(--text-2); font-size: 13.5px; }
+
+/* Kết quả dạng thanh ngang */
+.poll-results { margin-top: 12px; display: flex; flex-direction: column; gap: 10px; }
+.poll-row-head { display: flex; justify-content: space-between; gap: 10px; font-size: 13.5px; margin-bottom: 4px; }
+.poll-opt { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; overflow-wrap: anywhere; }
+.poll-mine { font-size: 11px; padding: 0 7px; }
+.poll-bar { height: 10px; border-radius: 99px; background: var(--surface-sunken); overflow: hidden; }
+.poll-bar > i { display: block; height: 100%; border-radius: 99px; background: var(--teal-600); transition: width .4s ease; }
+.poll-row.hieu .poll-bar > i { background: var(--ok); }
+.poll-row.vi-du .poll-bar > i { background: var(--warn); }
+.poll-row.chua-ro .poll-bar > i { background: var(--danger); }
+/* Nổi bật lựa chọn "Chưa rõ" / "Cần thêm ví dụ" khi có phiếu */
+.poll-row.flag { padding: 6px 8px; margin: 0 -8px; border-radius: var(--r); }
+.poll-row.flag.vi-du { background: var(--warn-soft); }
+.poll-row.flag.chua-ro { background: var(--danger-soft); }
+.poll-row.flag .poll-opt { font-weight: 600; }
+.poll-row.mine .poll-opt { font-weight: 600; }
+
+.poll-suggest { margin-top: 12px; padding: 10px 14px; border: 1px solid var(--ai-line); border-left-width: 3px; border-radius: var(--r); background: var(--ai-soft); font-size: 13px; }
+.poll-suggest ul { margin: 6px 0 0; padding-left: 20px; }
+.poll-suggest li + li { margin-top: 4px; }
+.poll-voters summary { cursor: pointer; color: var(--text-2); }
+.poll-voters ul { margin: 6px 0 0; padding-left: 20px; }
+
+/* Nút chọn đáp án của học viên */
+.poll-choices { margin-top: 12px; display: grid; gap: 8px; }
+.poll-choice { display: flex; align-items: center; gap: 10px; min-height: 42px; padding: 8px 14px; text-align: left; border: 1px solid var(--border-strong); border-radius: var(--r); background: #fff; font-size: 14px; cursor: pointer; transition: border-color .15s, background .15s; }
+.poll-choice:hover { border-color: var(--accent-line); background: var(--accent-softer); }
+.poll-choice .dot { width: 16px; height: 16px; flex: none; border-radius: 50%; border: 2px solid var(--border-strong); }
+.poll-choice.on { border-color: var(--teal-600); background: var(--accent-soft); font-weight: 600; }
+.poll-choice.on .dot { border-color: var(--teal-600); background: radial-gradient(circle, var(--teal-600) 45%, transparent 50%); }
+.poll-choice:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(34, 211, 238, .3); }
+
+/* Trang tổng hợp /tham-do */
+.poll-filters { display: flex; gap: 8px; flex-wrap: wrap; }
+.poll-list { display: flex; flex-direction: column; gap: 12px; }
+@media (max-width: 640px) {
+  .poll-block { padding: 12px; }
+  .poll-card { padding: 12px; }
+  .poll-row-head { flex-direction: column; gap: 2px; }
+}

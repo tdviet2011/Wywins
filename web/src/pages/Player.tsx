@@ -9,7 +9,9 @@ import { PageFrame } from '@/layout/PageFrame';
 import { Card, Chibi, Empty } from '@/components/ui';
 import { useApp, fmtTime } from '@/services/store/AppStore';
 import { api } from '@/services/api';
+import { LessonTabs } from '@/components/lesson-tabs';
 import type { Course, Lesson } from '@/types/domain';
+import { LiveUpdatesPanel, UpdatedTag, useLiveChanges } from '@/components/LiveUpdates'; // thông báo cập nhật học liệu
 
 const SPEEDS = [1, 1.25, 1.5, 2];
 
@@ -33,6 +35,7 @@ function PlayerInner({ course, lesson, playable }: { course: Course; lesson: Les
   const [text, setText] = useState('');
   const [sent, setSent] = useState(false);
   const raf = useRef<number>();
+  const updates = useLiveChanges(lesson.id); // lần đăng lại gần nhất: slide nào đã sửa
 
   // Tua tới giây x (giới hạn trong độ dài buổi), đồng bộ cả thẻ audio bản thu.
   const seek = (x: number) => { const v = Math.max(0, Math.min(duration, x)); setT(v); if (audio.current) audio.current.currentTime = v; };
@@ -75,10 +78,11 @@ function PlayerInner({ course, lesson, playable }: { course: Course; lesson: Les
         <div className="stack">
           <div>
             <h1 style={{ fontSize: 22, marginBottom: 12 }}>Buổi {lesson.week}. {lesson.title}</h1>
+            <LiveUpdatesPanel lessonId={lesson.id} data={updates} segs={segs} seek={seek} />
             <div className="player">
               <div className="stage">
                 <div className="slide">
-                  <div className="tag">Slide {segIdx + 1}/{segs.length}</div>
+                  <div className="tag">Slide {segIdx + 1}/{segs.length}<UpdatedTag data={updates} index={segIdx} /></div>
                   <h2>{seg.slideTitle}</h2>
                   <ul>{seg.bullets.map((b) => <li key={b}>{b}</li>)}</ul>
                   {subs && seg.transcript && <div className="caption">{seg.transcript}</div>}
@@ -88,10 +92,10 @@ function PlayerInner({ course, lesson, playable }: { course: Course; lesson: Les
                 )}
               </div>
               <div className="controls">
-                <button className="ctrl" onClick={() => setPlaying((p) => !p)} title={playing ? 'Tạm dừng' : 'Phát'}>{playing ? <Pause size={15} /> : <Play size={15} style={{ marginLeft: 2 }} />}</button>
-                <button className="ctrl" onClick={() => seek(t - 15)} title="Lùi 15 giây"><RotateCcw size={14} /></button>
+                <button className="ctrl" onClick={() => setPlaying((p) => !p)} title={playing ? 'Tạm dừng' : 'Phát'} aria-label={playing ? 'Tạm dừng' : 'Phát'}>{playing ? <Pause size={15} /> : <Play size={15} style={{ marginLeft: 2 }} />}</button>
+                <button className="ctrl" onClick={() => seek(t - 15)} title="Lùi 15 giây" aria-label="Lùi 15 giây"><RotateCcw size={14} /></button>
                 <div className="time mono">{fmtTime(t)} / {fmtTime(duration)}</div>
-                <div className="timeline" onClick={onBar}>
+                <div className="timeline" onClick={onBar} role="slider" tabIndex={0} aria-label="Thanh tua" aria-valuemin={0} aria-valuemax={Math.round(duration)} aria-valuenow={Math.round(t)} aria-valuetext={fmtTime(t)} onKeyDown={(e) => { if (e.key === 'ArrowRight') { e.preventDefault(); seek(t + 5); } else if (e.key === 'ArrowLeft') { e.preventDefault(); seek(t - 5); } }}>
                   <div className="track" /><div className="fill" style={{ width: `${(t / duration) * 100}%` }} />
                   {segs.slice(1).map((s) => <div key={s.start} className="chapter" style={{ left: `${(s.start / duration) * 100}%` }} />)}
                   {qs.filter((q) => mine(q.learnerName)).map((q) => <div key={q.id} title={`${fmtTime(q.timestampSec)} · ${q.text}`} className={`mark ${q.status === 'da-tra-loi' ? 'answered' : ''}`} style={{ left: `${(q.timestampSec / duration) * 100}%` }} onClick={(e) => { e.stopPropagation(); seek(q.timestampSec); }} />)}
@@ -118,7 +122,9 @@ function PlayerInner({ course, lesson, playable }: { course: Course; lesson: Les
             </Card>
           )}
 
-          <Card title={learner ? 'Câu hỏi của bạn' : 'Câu hỏi trong buổi này'} sub="Bấm mốc thời gian để tua tới" flush>
+          <LessonTabs course={course} lesson={lesson} user={user} learner={learner} t={t} seek={seek} segs={segs} first={{ id: 'hoi-dap', label: 'Hỏi đáp', render: () => (
+          <>
+            <div className="card-body small muted">{learner ? 'Câu hỏi của bạn' : 'Câu hỏi trong buổi này'}. Bấm mốc thời gian để tua tới.</div>
             {qs.filter((q) => mine(q.learnerName)).length === 0 && <div className="card-body muted">{learner ? 'Bạn chưa hỏi gì. Bấm “Hỏi tại đây” khi cần.' : 'Chưa có câu hỏi.'}</div>}
             {qs.filter((q) => mine(q.learnerName)).map((q) => (
               <div key={q.id} className="item-row">
@@ -131,7 +137,8 @@ function PlayerInner({ course, lesson, playable }: { course: Course; lesson: Les
                 {q.replies.map((r, i) => <div key={i} className="reply"><b>{r.author}</b> <span className="small muted">· {r.at}</span><div className="mt-8">{r.text}</div></div>)}
               </div>
             ))}
-          </Card>
+          </>
+          ) }} />
         </div>
 
         <Card title={course.title} sub={`${playable.length} buổi`} flush>

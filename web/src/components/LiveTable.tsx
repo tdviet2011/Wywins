@@ -8,6 +8,7 @@ import { useTableCall } from '@/lib/useTableCall';
 import { useSpeaking } from '@/lib/useSpeaking';
 import { initial } from '@/components/StudyTables';
 import { ChatBox } from '@/components/ChatBox';
+import { TableSideTabs } from '@/components/StudySummary';
 import { SlideStage } from '@/components/SlideStage';
 import { QuizComposer, QuizPlay } from '@/components/QuizPanel';
 import { api } from '@/services/api';
@@ -217,7 +218,7 @@ export function LiveTable({ t, me, menu }: { t: StudyTable; me: string; menu?: R
         {blocked && <button className="call-btn on" onClick={() => window.dispatchEvent(new Event('click'))}>🔊 Bấm để nghe tiếng của bạn bè (trình duyệt đang chặn tự phát)</button>}
       </div>
       </div>
-      <div className="lt-right"><ChatBox tableId={t.id} /></div>
+      <div className="lt-right"><TableSideTabs t={t} me={me}><ChatBox tableId={t.id} /></TableSideTabs></div>
       </div>
     </div>
   );

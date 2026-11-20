@@ -26,6 +26,9 @@ import Player from '@/pages/Player';
 import QuestionInbox from '@/pages/QuestionInbox';
 import Notifications from '@/pages/Notifications';
 import StudyTogether from '@/pages/StudyTogether';
+import Polls from '@/pages/Polls';
+import StudySummaries from '@/pages/StudySummaries';
+import ContentReview from '@/pages/ContentReview';
 
 /** Các trang soạn khóa học, kho tài liệu, bản thu chỉ dành cho giảng viên. Học viên gõ thẳng địa chỉ thì quay về Trang chủ. */
 function TeacherOnly() {
@@ -55,11 +58,14 @@ export default function App() {
           <Route path="khoa-hoc/:id/kiem-tra" element={<QualityCheck />} />
           <Route path="khoa-hoc/:id/duyet-2" element={<Review2 />} />
           <Route path="khoa-hoc/:id/thu-am" element={<Recording />} />
+          <Route path="tham-do" element={<Polls />} /> {/* Thăm dò nhanh: tổng hợp mọi thăm dò của giảng viên */}
+          <Route path="khoa-hoc/:id/ra-soat" element={<ContentReview />} />
         </Route>
         <Route path="hoc/:courseId/:lessonId" element={<Player />} />
         <Route path="hop-cau-hoi" element={<QuestionInbox />} />
         <Route path="thong-bao" element={<Notifications />} />
         <Route path="hoc-chung" element={<StudyTogether />} />
+        <Route path="hoc-chung/tong-ket" element={<StudySummaries />} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

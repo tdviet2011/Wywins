@@ -9,7 +9,8 @@ p { margin: 0; }
 a { color: inherit; text-decoration: none; }
 button, input, select, textarea { font: inherit; color: inherit; }
 ::selection { background: rgba(34, 211, 238, .28); }
-:focus-visible { outline: 2px solid var(--cyan-500); outline-offset: 2px; }
+:focus-visible { outline: 3px solid var(--teal-700); outline-offset: 2px; } /* viền tiêu điểm đậm, tương phản ≥ 3:1 trên nền sáng */
+.sidebar :focus-visible, .hero :focus-visible, .tp-hero:not(.light) :focus-visible, .auth :focus-visible { outline-color: var(--cyan-400); }
 .muted { color: var(--text-3); }
 .small { font-size: 12.5px; }
 .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }

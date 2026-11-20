@@ -90,6 +90,7 @@ class Lesson(Base):
     avatar_id: Mapped[str | None] = mapped_column(String, nullable=True)
     audio_path: Mapped[str | None] = mapped_column(String, nullable=True)  # bản thu giọng giảng
     live: Mapped[dict | None] = mapped_column(JSON, nullable=True)  # bản đang hiện cho học viên (chụp lúc xuất bản); None = học viên chưa thấy buổi này
+    concept_map: Mapped[dict | None] = mapped_column(JSON, nullable=True)  # sơ đồ kiến thức giảng viên đang soạn (xem concepts.py); học viên xem bản trong live
     course: Mapped[Course] = relationship(back_populates="lessons")
 
 

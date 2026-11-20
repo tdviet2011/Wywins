@@ -1,0 +1,34 @@
+/* Kiểu riêng của "Rà soát học liệu" (pages/ContentReview.tsx), nhãn phiên bản tài liệu và khung "Thông báo cập nhật học liệu" ở trình phát. */
+.rv-ver { margin-right: 6px; }
+.rv-versions { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.rv-file { font-weight: 600; word-break: break-all; }
+.rv-arrow { font-size: 20px; color: var(--text-3); }
+.rv-wait { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding: 10px 12px; border: 1px solid var(--warn-line); background: var(--warn-soft); border-radius: var(--r); }
+
+.rv-item { padding: 16px 20px; border-bottom: 1px solid var(--border); }
+.rv-item:last-child { border-bottom: 0; }
+.rv-item.bo-qua { opacity: .6; }
+.rv-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 13.5px; }
+.rv-head input { accent-color: var(--teal-600); }
+.rv-lesson { flex-basis: 100%; order: 9; }
+.rv-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
+.rv-old, .rv-new { border-radius: var(--r); padding: 10px 12px; font-size: 14px; line-height: 1.55; min-width: 0; overflow-wrap: anywhere; }
+.rv-old { background: var(--danger-soft); border: 1px solid var(--danger-line); }
+.rv-new { background: var(--ok-soft); border: 1px solid var(--ok-line); }
+.rv-new .textarea { width: 100%; min-height: 0; background: var(--surface); font-size: 14px; }
+.rv-cap { font-size: 11.5px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--text-2); margin-bottom: 6px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.rv-why { margin-top: 10px; color: var(--text-2); overflow-wrap: anywhere; }
+@media (max-width: 720px) {
+  .rv-cols { grid-template-columns: 1fr; }
+  .rv-item { padding: 14px 16px; }
+}
+
+/* Khung thông báo cập nhật ở trình phát */
+.lu-box { margin-bottom: 12px; border: 1px solid var(--info-line); background: var(--info-soft); border-radius: var(--r-lg); padding: 12px 14px; }
+.lu-head { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 14px; }
+.lu-head .icon-btn { margin-left: auto; }
+.lu-list { list-style: none; padding: 0; margin: 8px 0 0; display: grid; gap: 4px; }
+.lu-list button { background: none; border: 0; padding: 6px 8px; width: 100%; text-align: left; border-radius: var(--r-sm); cursor: pointer; font-size: 13.5px; color: var(--text); display: flex; gap: 8px; align-items: baseline; }
+.lu-list button:hover { background: var(--surface); }
+.lu-list button:disabled { cursor: default; color: var(--text-3); }
+.lu-tag { display: inline-block; margin-left: 10px; vertical-align: middle; font-family: var(--font-sans); letter-spacing: 0; text-transform: none; }

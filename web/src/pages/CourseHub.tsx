@@ -1,7 +1,7 @@
 // Trang tổng quan một khóa học: thanh 7 bước, danh sách buổi (trạng thái, thời lượng, bản thu), tài liệu gốc.
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Mic, Pencil, PlayCircle, Trash2, Check } from 'lucide-react';
+import { Mic, Pencil, PlayCircle, Trash2, Check, FileDiff } from 'lucide-react';
 import { PageFrame } from '@/layout/PageFrame';
 import { Card, Empty, CourseBadge, LessonBadge } from '@/components/ui';
 import { Hero } from '@/components/Tech';
@@ -27,7 +27,7 @@ function Inner({ course }: { course: Course }) {
           {!published && <Link to={`/khoa-hoc/${course.id}/${cur.path}`} className="btn primary">Tiếp tục: {cur.label}</Link>}
           {published && <><Link to={`/hoc/${course.id}/${course.lessons.find((l) => l.isLive)?.id ?? ''}`} className="btn primary"><PlayCircle size={16} />Xem như học viên</Link><button className="btn" onClick={async () => { await api.unpublish(course.id); await refresh(); }}>Hủy xuất bản</button></>}
           <button className="btn" onClick={() => setEdit((e) => !e)}><Pencil size={15} />Sửa thông tin</button>
-          <button className="btn danger" onClick={async () => { if (window.confirm(`Xóa khóa "${course.title}" cùng mọi buổi học và câu hỏi?`)) { await api.deleteCourse(course.id); await refresh(); nav('/khoa-hoc'); } }}><Trash2 size={15} /></button>
+          <button className="btn danger" aria-label="Xóa khóa học" title="Xóa khóa học" onClick={async () => { if (window.confirm(`Xóa khóa "${course.title}" cùng mọi buổi học và câu hỏi?`)) { await api.deleteCourse(course.id); await refresh(); nav('/khoa-hoc'); } }}><Trash2 size={15} /></button>
         </>} />
       {edit && (
         <div className="mb-16"><Card title="Thông tin khóa học">
@@ -61,7 +61,7 @@ function Inner({ course }: { course: Course }) {
             </tbody>
           </table>
         </Card>
-        <Card title="Tài liệu gốc" sub={`${course.documents.length} tệp`} aside={<Link to={`/khoa-hoc/${course.id}/tai-lieu`} className="btn sm">Quản lý tài liệu</Link>} flush>
+        <Card title="Tài liệu gốc" sub={`${course.documents.length} tệp`} aside={<span className="flex gap-8 wrap"><Link to={`/khoa-hoc/${course.id}/ra-soat`} className="btn sm ghost"><FileDiff size={14} />Rà soát học liệu</Link><Link to={`/khoa-hoc/${course.id}/tai-lieu`} className="btn sm">Quản lý tài liệu</Link></span>} flush>
           {course.documents.length === 0 ? <Empty title="Chưa có tài liệu">Tải giáo trình, đề cương hoặc slide của khóa.</Empty> : <DocTable docs={course.documents} />}
         </Card>
       </div>

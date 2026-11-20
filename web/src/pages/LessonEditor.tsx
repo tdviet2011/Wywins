@@ -14,6 +14,7 @@ import { fmtTime, useApp } from '@/services/store/AppStore';
 import { api, type SlideSuggestion } from '@/services/api';
 import { ai } from '@/services/ai';
 import type { Course, Lesson, QuizItem, Segment } from '@/types/domain';
+import { ConceptMapEditor } from '@/components/concept-map/ConceptMapEditor';
 
 interface Draft { title: string; outcomeIds: string[]; refs: string; segments: Segment[]; quiz: QuizItem[] }
 const toDraft = (l: Lesson): Draft => ({ title: l.title, outcomeIds: l.outcomeIds, refs: l.sourceRefs.join('; '), segments: l.segments, quiz: l.quiz });
@@ -25,7 +26,7 @@ function Inner({ course }: { course: Course }) {
   const lesson = course.lessons.find((l) => l.id === params.get('b')) ?? course.lessons.find((l) => l.segments.length === 0) ?? course.lessons[0];
   const [d, setD] = useState<Draft>(() => toDraft(lesson));
   const [dirty, setDirty] = useState(false);
-  const [tab, setTab] = useState<'bai' | 'quiz'>('bai');
+  const [tab, setTab] = useState<'bai' | 'quiz' | 'so-do'>('bai');
   const [busy, setBusy] = useState(false);
   // Gợi ý slide từ tài liệu
   const files = course.documents.filter((x) => x.hasFile);
@@ -131,7 +132,7 @@ function Inner({ course }: { course: Course }) {
             </div>
           </div>
           <div className="toolbar"><span className="small muted">Nguồn trong tài liệu gốc</span><input className="input grow" placeholder="Ví dụ: Giáo trình chương 2, tr.18-25; Slide tuần 2" value={d.refs} onChange={(e) => upd({ refs: e.target.value })} /></div>
-          <div className="tabs"><button className={tab === 'bai' ? 'on' : ''} onClick={() => setTab('bai')}>Bài giảng ({d.segments.length})</button><button className={tab === 'quiz' ? 'on' : ''} onClick={() => setTab('quiz')}>Quiz ({d.quiz.length})</button></div>
+          <div className="tabs"><button className={tab === 'bai' ? 'on' : ''} onClick={() => setTab('bai')}>Bài giảng ({d.segments.length})</button><button className={tab === 'quiz' ? 'on' : ''} onClick={() => setTab('quiz')}>Quiz ({d.quiz.length})</button><button className={tab === 'so-do' ? 'on' : ''} onClick={() => setTab('so-do')}>Sơ đồ kiến thức</button></div>
 
           {tab === 'bai' && (
             <>
@@ -159,6 +160,8 @@ function Inner({ course }: { course: Course }) {
               {d.segments.length > 0 && <div className="item-row"><button className="btn sm" onClick={() => upd({ segments: [...d.segments, { start: 0, end: 0, slideTitle: '', bullets: [], transcript: '' }] })}><Plus size={14} />Thêm slide</button></div>}
             </>
           )}
+
+          {tab === 'so-do' && <ConceptMapEditor key={lesson.id} lesson={lesson} lessonDirty={dirty} />}
 
           {tab === 'quiz' && (
             <>

@@ -80,3 +80,59 @@ Các bước AI là bản giả nên không tính là lỗi.
   - `web/src/pages/Publish.tsx` dòng 21-22, 44, 49 và `CourseHub.tsx` dòng 27: đếm và mở các buổi theo `isLive`. Nút đổi tên thành "Đăng N buổi mới duyệt".
 - **Lưu ý:** bản thu giọng chưa có bản cũ riêng. Thu âm lại một buổi đã đăng thì học viên nghe bản thu mới ngay.
 - **Đã kiểm tra:** sửa buổi 1 của KT100 thì học viên vẫn thấy tiêu đề cũ và đủ 6 slide, và vẫn hỏi được ở buổi này. Duyệt rồi đăng lại thì học viên thấy tiêu đề mới và 5 slide. Database cũ được bổ sung cột và dữ liệu tự động khi khởi động.
+
+---
+
+# Kiểm thử lần 2 (18/11/2026)
+
+Chạy lại kịch bản Playwright của lần 1: luồng soạn khóa → xuất bản → hỏi → trả lời vẫn đúng.
+Lần này kiểm tra thêm đăng ký, hồ sơ, bàn học nhóm, lịch học, thu âm và thông báo.
+
+## 9. Học viên tự gắn học vị "GS.TS." và lưu ngày sinh, giới tính sai qua API hồ sơ
+- **Hiện tượng:** lúc đăng ký thì có kiểm tra, nhưng sửa hồ sơ (`PATCH /api/auth/me`) thì không. Học viên vẫn đặt được `title = "GS.TS."`, ngày sinh "abc", giới tính "xyz".
+- **Sửa:** `server/app/main.py`
+  - dòng 267: hằng `TITLES`, danh sách học vị hợp lệ. Lúc đăng ký và lúc sửa hồ sơ cùng dùng danh sách này.
+  - dòng 413-421, trong `update_me`: học viên luôn có học vị rỗng; giảng viên chỉ chọn được học vị trong `TITLES`; giới tính và ngày sinh kiểm tra giống lúc đăng ký.
+
+## 10. Bàn học nhóm làm lộ tên khóa chưa xuất bản
+- **Hiện tượng:** học viên mở bàn với `courseId` là một khóa chưa xuất bản (vd. `kt101`), server vẫn nhận và trả về mã cùng tên khóa đó.
+- **Sửa:** `server/app/study.py` dòng 388-390, hàm `create`: chỉ gắn được khóa đã xuất bản, hoặc khóa của chính người mở bàn.
+
+## 11. Thu âm được cả buổi chưa duyệt
+- **Hiện tượng:** bước Duyệt ghi "Chỉ các buổi bạn duyệt mới được thu âm và xuất bản", nhưng trang Thu âm liệt kê mọi buổi đã soạn và server nhận bản thu của buổi "Bản nháp".
+- **Sửa:**
+  - `server/app/main.py` dòng 652, trong `upload_audio`: buổi phải ở trạng thái đã duyệt, có video hoặc đã đăng, và có bài giảng.
+  - `web/src/pages/Recording.tsx` dòng 22-23: danh sách buổi chỉ gồm buổi đã duyệt. Dòng 44: trang trống nay chỉ người dùng sang bước Duyệt.
+
+## 12. Bấm một thông báo thì mọi thông báo đều thành "đã xem"
+- **Hiện tượng:** bấm một dòng ở chuông thông báo hoặc ở trang Thông báo thì cả danh sách bị đánh dấu đã xem.
+- **Sửa:**
+  - `server/app/main.py` dòng 774-779: API mới `POST /api/notifications/{id}/read`, chỉ đánh dấu một thông báo.
+  - `web/src/services/api.ts` dòng 87: hàm `markOneRead`.
+  - `web/src/layout/PageFrame.tsx` dòng 44 (chuông) và `web/src/pages/Notifications.tsx` dòng 18: dùng `markOneRead`. Nút "Đánh dấu đã xem hết" vẫn giữ nguyên.
+
+## 13. Xóa khóa học nhưng thông báo cũ vẫn trỏ tới khóa đó
+- **Hiện tượng:** xóa khóa xong, học viên vẫn còn thông báo "Giảng viên đã trả lời…". Bấm vào thì ra trang trống.
+- **Sửa:** `server/app/main.py` dòng 252, trong `delete_course_rows`: xóa luôn các thông báo có liên kết `/hoc/<mã khóa>/...`.
+
+## Đã kiểm tra lại
+- Gọi API: học viên đặt "GS.TS." thì học vị vẫn rỗng. Giảng viên đặt học vị lạ, ngày sinh "abc" hay giới tính "xyz" đều bị từ chối. Hồ sơ hợp lệ vẫn lưu được.
+- Bàn gắn KT101 (chưa xuất bản) bị từ chối; gắn KT100 (đã xuất bản) được; giảng viên gắn khóa của mình được.
+- Thu âm buổi "Bản nháp" bị từ chối, buổi "Đã duyệt" thì được. Trang Thu âm của KT101 hiện 6 buổi đã duyệt, 3 buổi nháp không hiện.
+- Bấm 1 thông báo thì chỉ thông báo đó thành đã xem.
+- Xóa khóa test01 thì không còn thông báo nào trỏ tới nó.
+- Playwright: lưu hồ sơ học viên và giảng viên trên giao diện không báo lỗi. `npx tsc -b` không báo lỗi.
+
+# Nâng cấp v5: menu nhóm và 5 tính năng mới (20/11/2026)
+
+Ghi chú chi tiết từng file, dòng và nhiệm vụ nằm trong thư mục `ghi-chu/`, mỗi phần một file:
+
+| File ghi chú | Nội dung |
+| --- | --- |
+| `ghi-chu/thiet-ke.md` | Menu nhóm xổ/thu (`web/src/layout/nav.ts`), ngăn kéo menu trên điện thoại, độ tương phản, viền focus, bố cục 390px |
+| `ghi-chu/tn34-hoc-lieu.md` | Tính năng 4 (thay giáo trình, rà soát học liệu) và tính năng 3 (thông báo cập nhật học liệu): `server/app/revise.py`, `ContentReview.tsx`, `LiveUpdates.tsx` |
+| `ghi-chu/tn2-tham-do.md` | Tính năng 2 (thăm dò nhanh): `server/app/polls.py`, `Polls.tsx`, tab Thăm dò |
+| `ghi-chu/tn1-tong-ket.md` | Tính năng 1 (tổng kết buổi học nhóm): `server/app/summaries.py`, `StudySummary.tsx`, `StudySummaries.tsx` |
+| `ghi-chu/tn5-so-do.md` | Tính năng 5 (sơ đồ kiến thức): `server/app/concepts.py`, `components/concept-map/` |
+| `ghi-chu/dieu-phoi.md` | Khung tab chung, mục menu mới, 8 lỗi tìm được khi code review bản gộp |
+| `ghi-chu/kiem-thu-tong.md` | Kiểm thử hồi quy toàn bộ; sửa lỗi thông báo cập nhật không nhắc tới sơ đồ kiến thức |

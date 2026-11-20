@@ -13,7 +13,7 @@ export const withToken = (url: string, extra = '') => { const t = getToken(); co
 export const setToken = (t: string | null) => { try { t ? localStorage.setItem(TOKEN_KEY, t) : localStorage.removeItem(TOKEN_KEY); } catch { /* bỏ qua */ } };
 
 // Hàm gọi API chung: gắn token, đổi lỗi của server thành Error có câu tiếng Việt để hiển thị.
-async function req<T>(path: string, init: RequestInit = {}): Promise<T> {
+export async function req<T>(path: string, init: RequestInit = {}): Promise<T> {
   const token = getToken();
   const headers = new Headers(init.headers);
   if (token) headers.set('Authorization', `Bearer ${token}`);
@@ -29,8 +29,8 @@ async function req<T>(path: string, init: RequestInit = {}): Promise<T> {
   }
   return r.json();
 }
-const body = (method: string, data?: unknown): RequestInit => ({ method, headers: { 'content-type': 'application/json' }, body: data === undefined ? undefined : JSON.stringify(data) });
-const form = (data: Record<string, string | Blob>, name?: string) => {
+export const body = (method: string, data?: unknown): RequestInit => ({ method, headers: { 'content-type': 'application/json' }, body: data === undefined ? undefined : JSON.stringify(data) });
+export const form = (data: Record<string, string | Blob>, name?: string) => {
   const f = new FormData();
   for (const [k, v] of Object.entries(data)) name && v instanceof Blob ? f.append(k, v, name) : f.append(k, v);
   return { method: 'POST', body: f } as RequestInit;
@@ -63,7 +63,7 @@ export const api = {
   createCourse: (b: { code: string; title: string; audience: string; weeks: number }) => req<Course>('/courses', body('POST', b)),
   patchCourse: (id: string, b: Partial<Pick<Course, 'code' | 'title' | 'audience' | 'status' | 'step' | 'outcomes'>>) => req<Course>(`/courses/${id}`, body('PATCH', b)),
   deleteCourse: (id: string) => req(`/courses/${id}`, body('DELETE')),
-  publish: (id: string) => req<Course>(`/courses/${id}/publish`, body('POST')),
+  publish: (id: string, only?: string[]) => req<Course>(`/courses/${id}/publish${only?.length ? `?only=${encodeURIComponent(only.join(','))}` : ''}`, body('POST')),
   unpublish: (id: string) => req<Course>(`/courses/${id}/unpublish`, body('POST')),
 
   documents: () => req<SourceDocument[]>('/documents'),
@@ -84,6 +84,7 @@ export const api = {
   reply: (id: string, text: string, author?: string) => req(`/questions/${id}/replies`, body('POST', { text, author })),
   notifications: (role: string) => req<Notification[]>(`/notifications?role=${role}`),
   markRead: (role: string) => req(`/notifications/read?role=${role}`, body('POST')),
+  markOneRead: (id: string) => req(`/notifications/${id}/read`, body('POST')), // chỉ đánh dấu một thông báo
   study: {
     summary: () => req<StudySummary>('/study/summary'),
     tables: () => req<StudyTable[]>('/study/tables'),

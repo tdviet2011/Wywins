@@ -19,7 +19,8 @@ function Inner({ course }: { course: Course }) {
   const { refresh } = useApp();
   const nav = useNavigate();
   const [params, setParams] = useSearchParams();
-  const approved = course.lessons.filter((l) => l.segments.length > 0);
+  // Chỉ buổi đã soạn VÀ đã duyệt mới thu âm (đúng như lời dặn ở bước Duyệt; server cũng kiểm tra)
+  const approved = course.lessons.filter((l) => l.segments.length > 0 && ['da-duyet', 'co-video', 'da-dang'].includes(l.state));
   const lesson = approved.find((l) => l.id === params.get('b')) ?? approved[0];
   const [rec, setRec] = useState(false);
   const [sec, setSec] = useState(0);
@@ -40,7 +41,7 @@ function Inner({ course }: { course: Course }) {
   if (!lesson) return (
     <PageFrame crumbs={[{ label: 'Khóa học', to: '/khoa-hoc' }, { label: course.code, to: `/khoa-hoc/${course.id}` }, { label: 'Thu âm' }]}>
       <PageHead title="Thu âm" /><CourseStepper course={course} active="thu-am" />
-      <Card><div className="empty"><h2>Chưa có buổi nào để thu âm</h2><p>Soạn bài giảng ở ít nhất một buổi trước.</p><div className="actions"><Link to={`/khoa-hoc/${course.id}/soan-thao`} className="btn primary">Về soạn bài</Link></div></div></Card>
+      <Card><div className="empty"><h2>Chưa có buổi nào để thu âm</h2><p>Soạn bài giảng và duyệt ít nhất một buổi trước.</p><div className="actions"><Link to={`/khoa-hoc/${course.id}/duyet-2`} className="btn primary">Sang bước Duyệt</Link></div></div></Card>
     </PageFrame>
   );
 

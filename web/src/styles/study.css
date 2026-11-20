@@ -26,7 +26,7 @@ a.study-card:hover { border-color: rgba(34, 211, 238, .45); background: rgba(34,
 .sidebar .btn { background: rgba(255, 255, 255, .06); border-color: rgba(255, 255, 255, .2); color: #e6eef8; }
 .sidebar .btn:hover { background: rgba(255, 255, 255, .13); border-color: rgba(34, 211, 238, .5); }
 .sidebar .btn.ghost { background: transparent; border-color: transparent; color: #b7c7da; }
-.sidebar .btn.primary { color: #fff; border-color: var(--teal-700); background: linear-gradient(135deg, #0ab0cf, var(--teal-700)); }
+.sidebar .btn.primary { color: #fff; border-color: var(--teal-700); background: linear-gradient(135deg, #0f7f9c, var(--teal-700)); }
 .live { display: inline-block; vertical-align: middle; width: 7px; height: 7px; border-radius: 50%; background: #34d399; box-shadow: 0 0 8px #34d399; }
 .study-mic { display: flex; align-items: center; gap: 5px; margin: 8px 12px 0; font-size: 11.5px; color: #8ea6c1; }
 
@@ -231,7 +231,7 @@ a.study-card:hover { border-color: rgba(34, 211, 238, .45); background: rgba(34,
 .bell-item .at { font-size: 11.5px; color: var(--text-3, #7b8a9a); margin-top: 2px; }
 .bell-empty { padding: 22px; text-align: center; color: var(--text-3, #7b8a9a); font-size: 13px; }
 .bell-foot { display: block; text-align: center; padding: 9px; font-size: 13px; }
-.icon-btn .count { position: absolute; top: 2px; right: 2px; min-width: 17px; height: 17px; padding: 0 4px; border-radius: 999px; background: #ef4444; color: #fff; font-size: 10.5px; font-weight: 700; display: grid; place-items: center; }
+.icon-btn .count { position: absolute; top: 2px; right: 2px; min-width: 17px; height: 17px; padding: 0 4px; border-radius: 999px; background: #dc2626; color: #fff; font-size: 10.5px; font-weight: 700; display: grid; place-items: center; }
 
 .cam-corner { position: absolute; right: 10px; bottom: 10px; z-index: 3; display: flex; flex-direction: column-reverse; gap: 8px; align-items: flex-end; max-height: calc(100% - 60px); overflow: hidden; }
 .cam-tile { position: relative; width: 168px; aspect-ratio: 4 / 3; border-radius: 12px; overflow: hidden; background: #0b1a30; border: 2px solid rgba(255, 255, 255, .85); box-shadow: 0 8px 22px -8px rgba(0, 0, 0, .5); }

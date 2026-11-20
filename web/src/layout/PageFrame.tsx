@@ -2,7 +2,8 @@
 import { Fragment, useState, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useEffect } from 'react';
-import { Bell, LogOut, UserRound } from 'lucide-react';
+import { Bell, LogOut, Menu, UserRound } from 'lucide-react';
+import { useDrawer } from './drawer';
 import { api } from '@/services/api';
 import { useApp } from '@/services/store/AppStore';
 
@@ -18,11 +19,17 @@ export function PageFrame({ crumbs, children }: { crumbs: Crumb[]; children: Rea
   useEffect(() => { const t = setInterval(() => { void refresh(); }, 30000); return () => clearInterval(t); }, [refresh]);
   const readAll = async () => { await api.markRead(user!.role); await refresh(); };
   const nav = useNavigate();
+  const drawer = useDrawer();
+  // tiêu đề tab trình duyệt theo mục cuối của đường dẫn trang (giúp người dùng trình đọc màn hình và nhiều tab)
+  const last = crumbs[crumbs.length - 1]?.label;
+  useEffect(() => { document.title = last ? `${last} · MOOCraft AI` : 'MOOCraft AI'; }, [last]);
 
   return (
     <div className="main">
       <header className="topbar">
-        <nav className="crumbs">
+        {/* nút ☰ chỉ hiện trên màn hình nhỏ, mở ngăn kéo menu */}
+        <button className="icon-btn menu-btn" aria-label="Mở menu" aria-controls="menu-chinh" aria-expanded={drawer.open} onClick={() => drawer.setOpen(!drawer.open)}><Menu size={22} /></button>
+        <nav className="crumbs" aria-label="Đường dẫn trang">
           {crumbs.map((c, i) => (
             <Fragment key={i}>
               {i > 0 && <span className="sep">/</span>}
@@ -32,7 +39,7 @@ export function PageFrame({ crumbs, children }: { crumbs: Crumb[]; children: Rea
         </nav>
         <div className="topbar-right">
           <div className="bell-wrap">
-            <button className="icon-btn" title="Thông báo" onClick={() => { setBell((b) => !b); setOpen(false); }}>
+            <button className="icon-btn" title="Thông báo" aria-label={unread > 0 ? `Thông báo, ${unread} chưa đọc` : 'Thông báo'} aria-expanded={bell} onClick={() => { setBell((b) => !b); setOpen(false); }}>
               <Bell size={18} />{unread > 0 && <span className="count">{unread > 9 ? '9+' : unread}</span>}
             </button>
             {bell && (
@@ -41,7 +48,7 @@ export function PageFrame({ crumbs, children }: { crumbs: Crumb[]; children: Rea
                 <div className="bell-list">
                   {notifications.length === 0 && <div className="bell-empty">Chưa có thông báo nào.</div>}
                   {notifications.slice(0, 12).map((n) => (
-                    <button key={n.id} className={`bell-item ${n.read ? '' : 'new'}`} onClick={() => { setBell(false); void readAll(); nav(n.link); }}>
+                    <button key={n.id} className={`bell-item ${n.read ? '' : 'new'}`} onClick={() => { setBell(false); void api.markOneRead(n.id).then(refresh); nav(n.link); }}>
                       <div className="t">{n.text}</div><div className="at">{n.at}</div>
                     </button>
                   ))}
@@ -51,7 +58,7 @@ export function PageFrame({ crumbs, children }: { crumbs: Crumb[]; children: Rea
             )}
           </div>
           <div style={{ position: 'relative' }}>
-            <button className="user-menu" onClick={() => { setOpen((o) => !o); setBell(false); }}>
+            <button className="user-menu" aria-label="Tài khoản của tôi" aria-expanded={open} onClick={() => { setOpen((o) => !o); setBell(false); }}>
               <div className="avatar">{(user?.name.trim().split(' ').slice(-1)[0] || '?')[0]}</div>
               <div><div className="name">{[user?.title, user?.name].filter(Boolean).join(' ')}</div><div className="role">{teacher ? 'Giảng viên' : 'Học viên'}</div></div>
             </button>
@@ -64,7 +71,7 @@ export function PageFrame({ crumbs, children }: { crumbs: Crumb[]; children: Rea
           </div>
         </div>
       </header>
-      <div className="page">{children}</div>
+      <main id="noi-dung" className="page" tabIndex={-1}>{children}</main>
     </div>
   );
 }

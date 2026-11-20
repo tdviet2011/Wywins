@@ -23,6 +23,10 @@ from . import models as m
 from . import slides as sl
 from . import storage
 from . import study
+from . import polls  # Thăm dò nhanh: import trước create_all để tạo bảng polls, poll_votes
+from . import summaries  # tổng kết buổi học nhóm (bảng study_summaries, phải import trước create_all)
+from . import revise  # cập nhật giáo trình + thông báo cập nhật học liệu (phải import trước create_all)
+from . import concepts
 from .db import Base, SessionLocal, engine, get_db
 
 MAX_UPLOAD_MB = int(os.getenv("MAX_UPLOAD_MB", "50"))
@@ -81,6 +85,7 @@ def migrate():
     cols += [("users", c, "VARCHAR DEFAULT ''") for c in ("created_at", "birth_date", "gender", "email", "address", "school", "major", "specialty", "bio")]
     cols += [("users", "years", "INTEGER DEFAULT 0"), ("questions", "learner_id", "VARCHAR"), ("study_tables", "password_hash", "VARCHAR"), ("notifications", "user_id", "VARCHAR"),
             ("study_messages", "att_path", "VARCHAR"), ("study_messages", "att_name", "VARCHAR"), ("study_messages", "att_kind", "VARCHAR"), ("study_messages", "att_size", "INTEGER"), ("lessons", "live", "JSON")]
+    cols += [("lessons", "concept_map", "JSON")]  # sơ đồ kiến thức (concepts.py)
     for table, col, ddl in cols:
         if table in insp.get_table_names() and col not in [c["name"] for c in insp.get_columns(table)]:
             with engine.begin() as cx: cx.execute(text(f"ALTER TABLE {table} ADD COLUMN {col} {ddl}"))
@@ -88,7 +93,8 @@ def migrate():
 
 def snapshot(l) -> dict:
     """Chụp nội dung buổi học lúc xuất bản. Học viên luôn xem bản chụp này, nên giảng viên sửa buổi đã đăng không làm học viên thấy bản chưa duyệt."""
-    return dict(title=l.title, segments=l.segments, quiz=l.quiz, durationSec=l.duration_sec, outcomeIds=l.outcome_ids, sourceRefs=l.source_refs)
+    return dict(title=l.title, segments=l.segments, quiz=l.quiz, durationSec=l.duration_sec, outcomeIds=l.outcome_ids, sourceRefs=l.source_refs,
+                conceptMap={**concepts.normalize(l.concept_map, len(l.segments or []), len(l.quiz or [])), "updatedAt": l.concept_map.get("updatedAt")} if l.concept_map else None)  # sơ đồ đi cùng bản đăng (đã lọc chỉ số sai); học viên không thấy sơ đồ nháp
 
 
 def backfill_live(db: Session):
@@ -242,18 +248,26 @@ def delete_course_rows(db: Session, courses: list[m.Course]):
     """Xóa khóa học cùng câu hỏi, trả lời và tệp (tệp dùng chung với khóa khác thì giữ lại)."""
     ids = [c.id for c in courses]
     if not ids: return
+    revise.cleanup(db, course_ids=ids)  # phiên bản tài liệu, lần rà soát, mô tả cập nhật của các khóa này
     qids = select(m.Question.id).where(m.Question.course_id.in_(ids))
     db.execute(delete(m.Reply).where(m.Reply.question_id.in_(qids)))
     db.execute(delete(m.Question).where(m.Question.course_id.in_(ids)))
+    polls.delete_for_courses(db, ids)  # xóa thăm dò và phiếu của khóa
     for c in courses:
         for l in c.lessons: storage.delete(l.audio_path)
         for d in c.documents:
-            if d.path and not db.scalar(select(m.Document.id).where(m.Document.path == d.path, m.Document.course_id != c.id)): storage.delete(d.path)
+            if d.path and not db.scalar(select(m.Document.id).where(m.Document.path == d.path, m.Document.course_id != c.id)) \
+                    and not db.scalar(select(revise.DocVersion.id).where(revise.DocVersion.path == d.path).limit(1)): storage.delete(d.path)  # cleanup ở trên đã xóa phiên bản của khóa này, còn lại là của khóa khác
+        db.execute(delete(m.Notification).where(m.Notification.link.like(f"/hoc/{c.id}/%")))  # thông báo trỏ tới khóa đã xóa thì bỏ luôn, tránh bấm vào trang trống
         db.delete(c)
     db.flush()
 
 
 app.include_router(study.build_router(current_user, resolve_user))
+app.include_router(polls.build_router(current_user, teacher, own_course, own_lesson, study.notify))  # /api/polls
+app.include_router(summaries.build_router(current_user))  # API tổng kết buổi học nhóm
+app.include_router(revise.build_router(current_user, teacher, own_course, own_lesson, upload_size, s_doc, s_lesson))
+app.include_router(concepts.build_router(current_user, own_lesson))  # sơ đồ kiến thức
 
 
 # Tạo phiên đăng nhập mới: sinh token ngẫu nhiên, lưu vào bảng auth_sessions, trả token cho trình duyệt.
@@ -261,6 +275,9 @@ def new_session(db: Session, user: m.User):
     token = secrets.token_urlsafe(32)
     db.add(m.AuthSession(token=token, user_id=user.id, created_at=now())); db.commit()
     return dict(token=token, user=s_user(user))
+
+
+TITLES = ("", "CN.", "KS.", "ThS.", "TS.", "PGS.TS.", "GS.TS.")  # học vị cho phép (khớp TITLES ở web/src/lib/profile.ts)
 
 
 class RegisterIn(BaseModel):
@@ -303,7 +320,7 @@ def register(body: RegisterIn, db: Session = Depends(get_db)):
     username = norm_username(body.username)
     if username: check_username(db, username)
     title = (body.title or "").strip() if body.role == "giang-vien" else ""
-    if title not in ("", "CN.", "KS.", "ThS.", "TS.", "PGS.TS.", "GS.TS."): raise HTTPException(400, "Học vị không hợp lệ")
+    if title not in TITLES: raise HTTPException(400, "Học vị không hợp lệ")
     gender = (body.gender or "").strip()
     if gender not in ("", "Nam", "Nữ", "Khác"): raise HTTPException(400, "Giới tính không hợp lệ")
     if body.role == "hoc-vien" and not gender: raise HTTPException(400, "Hãy chọn giới tính")
@@ -406,6 +423,16 @@ def update_me(body: ProfileIn, user: m.User = Depends(current_user), db: Session
         if data["email"] and not EMAIL_RE.match(data["email"]): raise HTTPException(400, "Email không hợp lệ")
         if data["email"] and email_taken(db, data["email"], user.id): raise HTTPException(409, "Email này đã có tài khoản khác dùng")
     if "years" in data and not (0 <= data["years"] <= 60): raise HTTPException(400, "Số năm giảng dạy không hợp lệ")
+    # Kiểm tra giống lúc đăng ký: học viên không được tự gắn học vị, giới tính và ngày sinh phải hợp lệ
+    if "title" in data:
+        data["title"] = data["title"].strip() if user.role == "giang-vien" else ""
+        if data["title"] not in TITLES: raise HTTPException(400, "Học vị không hợp lệ")
+    if "gender" in data: data["gender"] = data["gender"].strip()
+    if "gender" in data and data["gender"] not in ("", "Nam", "Nữ", "Khác"): raise HTTPException(400, "Giới tính không hợp lệ")
+    if data.get("birthDate"):
+        try: bd = datetime.strptime(data["birthDate"], "%Y-%m-%d")
+        except ValueError: raise HTTPException(400, "Ngày sinh không hợp lệ")
+        if not (1930 <= bd.year <= datetime.now().year - 15): raise HTTPException(400, "Ngày sinh không hợp lệ")
     for k, v in data.items(): setattr(user, PROFILE_MAP[k], v)
     db.commit()
     return s_user(user)
@@ -565,8 +592,10 @@ def delete_document(did: str, user: m.User = Depends(teacher), db: Session = Dep
     d = db.get(m.Document, did)
     if not d: raise HTTPException(404, "Không tìm thấy tài liệu")
     if d.course.instructor_id != user.id: raise HTTPException(403, "Đây không phải khóa học của bạn")
-    shared = d.path and db.scalar(select(m.Document).where(m.Document.path == d.path, m.Document.id != d.id))
+    shared = d.path and (db.scalar(select(m.Document).where(m.Document.path == d.path, m.Document.id != d.id))
+                         or db.scalar(select(revise.DocVersion.id).where(revise.DocVersion.path == d.path, revise.DocVersion.doc_id != d.id).limit(1)))  # bản cũ của tài liệu khác còn dùng tệp
     if d.path and not shared: storage.delete(d.path)
+    revise.cleanup(db, doc_ids=[d.id])  # xóa luôn các phiên bản cũ của tài liệu
     db.delete(d); db.commit()
     return {"ok": True}
 
@@ -600,6 +629,9 @@ def patch_lesson(lid: str, body: LessonPatch, user: m.User = Depends(teacher), d
     # Sửa nội dung buổi đã đăng: buổi về "Bản nháp" để duyệt lại; học viên vẫn xem bản cũ (cột live) tới khi đăng lại.
     changed = any(k in data and data[k] != getattr(l, FIELD.get(k, k)) for k in ("title", "segments", "quiz", "durationSec", "outcomeIds", "sourceRefs"))
     if l.state == "da-dang" and changed and data.get("state", "da-dang") == "da-dang": data["state"] = "ban-nhap"
+    # Slide hoặc câu quiz đổi vị trí/bị xóa: dời liên kết của sơ đồ kiến thức theo (xem concepts.remap).
+    if ("segments" in data or "quiz" in data) and l.concept_map:
+        l.concept_map = concepts.remap(l.concept_map, l.segments, data.get("segments", l.segments), l.quiz, data.get("quiz", l.quiz))
     for k, v in data.items(): setattr(l, FIELD.get(k, k), v)
     l.course.updated_at = today()
     db.commit()
@@ -635,6 +667,8 @@ def export_pptx(lid: str, user: m.User = Depends(teacher), db: Session = Depends
 @app.post("/api/lessons/{lid}/audio")
 def upload_audio(lid: str, file: UploadFile = File(...), user: m.User = Depends(teacher), db: Session = Depends(get_db)):
     l = own_lesson(db, lid, user)
+    # Đúng quy trình: chỉ buổi đã duyệt (bước Duyệt) mới được thu âm
+    if l.state not in ("da-duyet", "co-video", "da-dang") or not l.segments: raise HTTPException(400, "Chỉ thu âm được buổi đã soạn và đã duyệt")
     upload_size(file)
     ext = Path(file.filename or "").suffix.lower()
     if ext not in (".webm", ".ogg", ".mp3", ".m4a", ".wav", ".mp4"): ext = ".webm"
@@ -664,14 +698,18 @@ def delete_audio(lid: str, user: m.User = Depends(teacher), db: Session = Depend
 
 
 @app.post("/api/courses/{cid}/publish")
-def publish(cid: str, user: m.User = Depends(teacher), db: Session = Depends(get_db)):
-    """Xuất bản: chỉ các buổi đã duyệt và có bài giảng; mỗi buổi nhận một ID clip."""
+def publish(cid: str, only: str = "", user: m.User = Depends(teacher), db: Session = Depends(get_db)):
+    """Xuất bản: chỉ các buổi đã duyệt và có bài giảng; mỗi buổi nhận một ID clip.
+    only = "id1,id2": chỉ đăng (lại) đúng các buổi này, các buổi đã duyệt khác giữ nguyên (dùng ở màn Rà soát học liệu)."""
     c = own_course(db, cid, user)
-    ready = [l for l in c.lessons if l.state in ("da-duyet", "co-video", "da-dang") and l.segments]
+    pick = {x for x in only.split(",") if x}
+    ready = [l for l in c.lessons if l.state in ("da-duyet", "co-video", "da-dang") and l.segments and (not pick or l.id in pick)]
     if not ready: raise HTTPException(400, "Chưa có buổi nào đã duyệt và có bài giảng")
     for l in ready:
+        old_live = l.live
         l.state = "da-dang"
         l.live = snapshot(l)  # bản học viên sẽ xem
+        revise.after_publish(db, l, old_live)  # đăng lại bản mới: lưu mô tả thay đổi và báo cho học viên
         l.clip_id = l.clip_id or f"CLIP-{c.code.upper()}-{l.week:02d}"
     c.status = "da-xuat-ban"; c.step = "xuat-ban"; c.updated_at = today()
     db.commit()
@@ -756,6 +794,14 @@ def notifications(role: str | None = None, user: m.User = Depends(current_user),
     return [s_n(n) for n in db.scalars(select(m.Notification).where(mine_n(user)).order_by(m.Notification.at.desc()))]
 
 
+@app.post("/api/notifications/{nid}/read")
+def mark_one_read(nid: str, user: m.User = Depends(current_user), db: Session = Depends(get_db)):
+    """Bấm vào một thông báo thì chỉ thông báo đó được đánh dấu đã xem (trước đây đánh dấu tất cả)."""
+    n = db.scalar(select(m.Notification).where(m.Notification.id == nid, mine_n(user)))
+    if n: n.read = True; db.commit()
+    return {"ok": True}
+
+
 @app.post("/api/notifications/read")
 def mark_read(role: str | None = None, user: m.User = Depends(current_user), db: Session = Depends(get_db)):
     for n in db.scalars(select(m.Notification).where(mine_n(user))): n.read = True
@@ -787,7 +833,7 @@ def load_demo(user: m.User = Depends(teacher), db: Session = Depends(get_db)):
         for x in c["documents"]:
             course.documents.append(m.Document(id=x["id"], name=x["name"], kind=x["kind"], size_kb=x["sizeKb"], pages=x["pages"], uploaded_at=x["uploadedAt"], rights_confirmed=x["rightsConfirmed"]))
         for l in c["lessons"]:
-            course.lessons.append(m.Lesson(id=l["id"], week=l["week"], title=l["title"], outcome_ids=l["outcomeIds"], source_refs=l["sourceRefs"], state=l["state"], ai_generated=l["aiGenerated"], duration_sec=l["durationSec"], clip_id=l.get("clipId"), segments=l["segments"], quiz=l["quiz"]))
+            course.lessons.append(m.Lesson(id=l["id"], week=l["week"], title=l["title"], outcome_ids=l["outcomeIds"], source_refs=l["sourceRefs"], state=l["state"], ai_generated=l["aiGenerated"], duration_sec=l["durationSec"], clip_id=l.get("clipId"), segments=l["segments"], quiz=l["quiz"], concept_map=l.get("conceptMap")))
         db.add(course)
     db.flush()
     backfill_live(db)  # buổi "Đã đăng" trong dữ liệu mẫu hiện luôn cho học viên
@@ -795,9 +841,14 @@ def load_demo(user: m.User = Depends(teacher), db: Session = Depends(get_db)):
         qq = m.Question(id=q["id"], course_id=q["courseId"], lesson_id=q["lessonId"], clip_id=q["clipId"], timestamp_sec=q["timestampSec"], learner_name=q["learnerName"], text=q["text"], created_at=q["createdAt"], status=q["status"])
         for r in q["replies"]: qq.replies.append(m.Reply(author=r["author"], text=r["text"], at=r["at"], from_instructor=r["fromInstructor"]))
         db.add(qq)
+    # Thông báo mẫu: tạo MỘT bản cho từng người (giảng viên = người nạp mẫu; học viên = mọi tài khoản học viên),
+    # để một người bấm "đã đọc" không làm thông báo của người khác cũng thành đã đọc.
+    learners = list(db.scalars(select(m.User.id).where(m.User.role == "hoc-vien")))
     for n in d["notifications"]:
-        if db.get(m.Notification, n["id"]): continue
-        db.add(m.Notification(id=n["id"], for_role=n["forRole"], text=n["text"], link=n["link"], at=n["at"], read=n["read"]))
+        for uid in ([user.id] if n["forRole"] == "giang-vien" else learners):
+            nid = f'{n["id"]}-{uid}'
+            if db.get(m.Notification, nid): continue
+            db.add(m.Notification(id=nid, for_role=n["forRole"], user_id=uid, text=n["text"], link=n["link"], at=n["at"], read=n["read"]))
     db.commit()
     return {"ok": True}
 
