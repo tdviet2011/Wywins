@@ -14,6 +14,7 @@ from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
 from . import models as m
+from . import access
 from .db import get_db
 
 MAX_NODES = 40
@@ -201,6 +202,7 @@ def build_router(current_user, own_lesson) -> APIRouter:
             return dict(map=l.concept_map, liveMap=(l.live or {}).get("conceptMap"), state=l.state)
         l = db.get(m.Lesson, lid)
         if not l or l.live is None or l.course.status != "da-xuat-ban": raise HTTPException(404, "Không tìm thấy buổi học")
+        access.require_view(db, user, l.course, "Không tìm thấy buổi học")
         return dict(map=l.live.get("conceptMap"))
 
     # LƯU SƠ ĐỒ (bản nháp của giảng viên). Buổi đã đăng mà sơ đồ đổi thì về "Bản nháp" để duyệt và đăng lại, như sửa slide.
@@ -231,7 +233,7 @@ def remap(cmap: dict | None, old_segs: list, new_segs: list, old_quiz: list, new
     Slide khớp theo tên slide (slideTitle), câu quiz khớp theo id (không có id thì theo nội dung câu hỏi).
     Không tìm thấy nữa thì bỏ liên kết, để học viên không bị tua tới slide hay câu luyện tập sai."""
     if not cmap or not cmap.get("nodes"): return cmap
-    def seg_key(s): return " ".join(str((s or {}).get("slideTitle") or "").split()).lower()
+    def seg_key(s): return (s or {}).get("id") or " ".join(str((s or {}).get("slideTitle") or "").split()).lower()
     def quiz_key(q): return (q or {}).get("id") or " ".join(str((q or {}).get("question") or "").split()).lower()
     def new_pos(items, key):
         pos = {}

@@ -27,7 +27,7 @@ export function UpdatedTag({ data, index }: { data: LiveUpdateData; index: numbe
 }
 
 const ACTION: Record<LiveChangeItem['action'], string> = { sua: 'Đã sửa', them: 'Thêm', bot: 'Bỏ' };
-const FIELD: Record<string, string> = { slideTitle: 'tiêu đề', bullets: 'nội dung slide', transcript: 'lời giảng' };
+const FIELD: Record<string, string> = { slideTitle: 'tiêu đề', bullets: 'nội dung slide', transcript: 'lời giảng', layout: 'bố cục', imageShare: 'vùng ảnh', image: 'hình minh họa', avatar: 'avatar', audio: 'âm thanh', captions: 'phụ đề' };
 
 function describe(c: LiveChangeItem) {
   if (c.type === 'title') return `Đổi tên buổi: ${c.title}`;

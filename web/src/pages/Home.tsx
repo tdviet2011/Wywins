@@ -52,7 +52,7 @@ export default function Home() {
             <Kpi icon={<MessageSquareMore size={18} />} label="Câu hỏi chờ trả lời" value={pending.length} bars={courses.map((c) => pending.filter((q) => q.courseId === c.id).length)} />
           </div>
 
-          <div className="tp-cols">
+          <div className="tp-cols home-overview">
             <div className="tp-col">
               {drafting.length > 0 && (
                 <Card title={<span className="tp-title"><ListTodo size={17} />Việc cần làm tiếp</span>} sub="Bước kế tiếp của từng khóa đang soạn." flush>
@@ -62,8 +62,8 @@ export default function Home() {
                     return (
                       <Link key={c.id} to={`/khoa-hoc/${c.id}/${st.path}`} className="list-item tp-todo">
                         <span className="tp-todo-ico"><Icon size={18} /></span>
-                        <div style={{ flex: 1, minWidth: 0 }}>
-                          <div className="flex gap-8 center wrap"><b style={{ fontSize: 14 }}>{c.title}</b><CourseBadge s={c.status} /></div>
+                        <div className="tp-todo-copy">
+                          <div className="flex gap-8 center wrap"><b style={{ fontSize: 16 }}>{c.title}</b><CourseBadge s={c.status} /></div>
                           <p className="small muted"><span className="tp-code">{c.code}</span> Tiếp theo: <b>{st.label}</b></p>
                           <StepRail course={c} />
                         </div>
@@ -73,7 +73,6 @@ export default function Home() {
                   })}
                 </Card>
               )}
-              <Card title="Khóa học" aside={<Link to="/khoa-hoc" className="btn sm ghost">Xem tất cả</Link>} flush><CourseTable compact courses={courses.slice(0, 6)} /></Card>
             </div>
 
             <div className="tp-col">
@@ -94,7 +93,7 @@ export default function Home() {
                 {pending.slice(0, 4).map((q) => (
                   <Link key={q.id} to="/hop-cau-hoi" className="list-item">
                     <div style={{ flex: 1, minWidth: 0 }}>
-                      <div className="flex gap-8 center"><span className="ts tp-mono">{fmtTime(q.timestampSec)}</span><b style={{ fontSize: 13 }}>{q.learnerName}</b></div>
+                      <div className="flex gap-8 center"><span className="ts tp-mono">{fmtTime(q.timestampSec)}</span><b style={{ fontSize: 16 }}>{q.learnerName}</b></div>
                       <p style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{q.text}</p>
                     </div>
                     <ChevronRight size={16} className="muted" />
@@ -103,6 +102,7 @@ export default function Home() {
               </Card>
             </div>
           </div>
+          <div className="mt-24"><Card title="Khóa học" aside={<Link to="/khoa-hoc" className="btn sm ghost">Xem tất cả</Link>} flush><CourseTable compact courses={courses.slice(0, 6)} /></Card></div>
         </>
       )}
     </PageFrame>

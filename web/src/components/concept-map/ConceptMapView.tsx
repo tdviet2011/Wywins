@@ -8,6 +8,7 @@ import { fmtTime } from '@/services/store/AppStore';
 import type { QuizItem, Segment } from '@/types/domain';
 import type { ConceptMap, ConceptNode } from '@/services/api-concepts';
 import { ConceptGraph } from './ConceptGraph';
+import { MathText } from '../MathText';
 import './concept-map.css';
 
 type DTab = 'giai-thich' | 'vi-du' | 'video' | 'luyen-tap';
@@ -20,11 +21,11 @@ function Practice({ q, n }: { q: QuizItem; n: number }) {
   const done = pick !== null;
   return (
     <div className="cm-quiz">
-      <p><b>Câu {n}.</b> {q.question}</p>
+      <p><b>Câu {n}.</b> <MathText text={q.question} /></p>
       <div className="cm-opts" role="group" aria-label={`Đáp án câu ${n}`}>
         {q.options.map((o, j) => {
           const cls = !done ? '' : j === q.answer ? 'right' : j === pick ? 'wrong' : 'dim';
-          return <button key={j} className={`cm-opt ${cls}`} disabled={done} onClick={() => setPick(j)}><span className="mono">{LETTERS[j]}</span>{o}</button>;
+          return <button key={j} className={`cm-opt ${cls}`} disabled={done} onClick={() => setPick(j)}><span className="mono">{LETTERS[j]}</span><MathText text={o} /></button>;
         })}
       </div>
       {done && (

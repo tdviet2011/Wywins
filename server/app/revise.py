@@ -21,6 +21,7 @@ from sqlalchemy import JSON, Integer, String, Text, func, select
 from sqlalchemy.orm import Mapped, Session, mapped_column
 
 from . import models as m
+from . import access
 from . import slides as sl
 from . import storage
 from .db import Base, get_db
@@ -315,21 +316,22 @@ def set_value(l, target: dict, value: str):
 
 
 # ---------- So sánh bản live cũ / mới để thông báo ----------
-def _seg_key(s: dict) -> tuple:
-    return (s.get("slideTitle") or "", tuple(s.get("bullets") or []), s.get("transcript") or "")
-
-
 def diff_live(old: dict, new: dict) -> list[dict]:
     """Slide nào sửa/thêm/bớt, câu hỏi nào đổi giữa hai bản live. index tính từ 1 theo bản mới (bớt: theo bản cũ)."""
     out = []
     so, sn = old.get("segments") or [], new.get("segments") or []
-    titles = SequenceMatcher(None, [s.get("slideTitle") for s in so], [s.get("slideTitle") for s in sn], autojunk=False)
+    titles = SequenceMatcher(None, [s.get("id") or s.get("slideTitle") for s in so], [s.get("id") or s.get("slideTitle") for s in sn], autojunk=False)
+    old_media, new_media = old.get("slideMedia", {}), new.get("slideMedia", {})
     for tag, i1, i2, j1, j2 in titles.get_opcodes():
         k = min(i2 - i1, j2 - j1) if tag in ("equal", "replace") else 0
         for d in range(k):
             a, b = so[i1 + d], sn[j1 + d]
-            if _seg_key(a) != _seg_key(b):
-                fields = [f for f, lab in (("slideTitle", "tiêu đề"), ("bullets", "nội dung slide"), ("transcript", "lời giảng")) if (a.get(f) or "") != (b.get(f) or "")]
+            fields = [field for field in ("slideTitle", "bullets", "transcript", "layout", "imageShare", "image", "avatar") if a.get(field) != b.get(field)]
+            track_a = old_media.get(a.get("id"), {})
+            track_b = new_media.get(b.get("id"), {})
+            if track_a.get("id") != track_b.get("id"): fields.append("audio")
+            if track_a.get("cues") != track_b.get("cues"): fields.append("captions")
+            if fields:
                 out.append(dict(type="slide", action="sua", index=j1 + d + 1, title=b.get("slideTitle") or "", start=b.get("start", 0), fields=fields))
         for j in range(j1 + k, j2):
             out.append(dict(type="slide", action="them", index=j + 1, title=sn[j].get("slideTitle") or "", start=sn[j].get("start", 0), fields=[]))
@@ -381,8 +383,8 @@ def after_publish(db: Session, lesson, old_live: dict | None):
     first = next((c for c in changes if c["type"] == "slide" and c["action"] != "bot"), None)
     only_map = all(c["type"] == "map" for c in changes)  # chỉ đổi sơ đồ: mở thẳng tab Sơ đồ kiến thức
     link = f"/hoc/{lesson.course_id}/{lesson.id}?" + (f"t={int(first['start'] or 0)}&" if first else "") + ("tab=so-do&" if only_map else "") + "sua=1"
-    # Chưa có ghi danh: gửi cho mọi tài khoản học viên, nhưng mỗi người một bản ghi riêng (user_id) để đánh dấu đã xem riêng.
-    for uid in db.scalars(select(m.User.id).where(m.User.role == "hoc-vien")):
+    # Chỉ gửi cho học viên đang được xem khóa (access.py); mỗi người một bản ghi riêng (user_id) để đánh dấu đã xem riêng.
+    for uid in access.viewer_ids(db, lesson.course):
         db.add(m.Notification(id="n" + uuid.uuid4().hex[:8], for_role="hoc-vien", user_id=uid, text=f"Cập nhật học liệu · {text_}", link=link, at=now()))
 
 
@@ -531,6 +533,7 @@ def build_router(current_user, teacher, own_course, own_lesson, upload_size, s_d
         else:
             l = db.get(m.Lesson, lid)
             if not l or l.live is None or l.course.status != "da-xuat-ban": raise HTTPException(404, "Không tìm thấy buổi học")
+            access.require_view(db, user, l.course, "Không tìm thấy buổi học")
         return [s_change(x) for x in db.scalars(select(LiveChange).where(LiveChange.lesson_id == l.id).order_by(LiveChange.id.desc()).limit(5))]
 
     return r

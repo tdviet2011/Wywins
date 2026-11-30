@@ -5,7 +5,7 @@
  * - `widget: 'study'` gắn khối Bàn học nhóm (components/StudyTables) vào cuối nhóm.
  */
 import type { LucideIcon } from 'lucide-react';
-import { Home, BookOpen, FileText, Video, MessagesSquare, Bell, UserRound, GraduationCap, Presentation, Users, Megaphone, CircleUserRound, PlayCircle, BarChart3, ClipboardList } from 'lucide-react';
+import { Home, BookOpen, FileText, Video, MessagesSquare, Bell, UserRound, GraduationCap, Presentation, Users, Megaphone, CircleUserRound, PlayCircle, BarChart3, ClipboardList, CalendarClock, School } from 'lucide-react';
 import type { Course } from '@/types/domain';
 
 /** Dữ liệu cần để tính đường dẫn động (ví dụ "Học tiếp" của học viên). */
@@ -43,11 +43,13 @@ export const TEACHER_NAV: NavEntry[] = [
     { label: 'Khóa học', to: '/khoa-hoc', icon: BookOpen, match: ['/hoc/'] },
     { label: 'Tài liệu', to: '/tai-lieu', icon: FileText },
     { label: 'Video và bản thu', to: '/video', icon: Video },
+    { label: 'Lớp của tôi', to: '/lop-hoc', icon: School },  // gán học viên vào lớp để cấp quyền xem khóa học (pages/MyClasses.tsx)
   ] },
   { group: 'Tương tác', id: 'gv-tuong-tac', icon: Megaphone, items: [
     { label: 'Câu hỏi', to: '/hop-cau-hoi', icon: MessagesSquare, badge: 'pending' },
     { label: 'Thông báo', to: '/thong-bao', icon: Bell, badge: 'unread' },
     { label: 'Thăm dò nhanh', to: '/tham-do', icon: BarChart3 },
+    { label: 'Lịch & gửi mail', to: '/lich-gui-mail', icon: CalendarClock },  // đặt lịch, hệ thống gửi email cho học viên (pages/Reminders.tsx)
   ] },
   { group: 'Học nhóm', id: 'gv-hoc-nhom', icon: Users, items: [
     { label: 'Tổng kết học nhóm', to: '/hoc-chung/tong-ket', icon: ClipboardList },

@@ -10,3 +10,10 @@ server/db-url.txt
 server/.env
 .env
 .claude/
+.agents/
+.codex/
+.aws/
+.ui-qa/
+output/
+preview/
+*.log

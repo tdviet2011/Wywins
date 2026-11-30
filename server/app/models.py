@@ -16,11 +16,16 @@ class User(Base):
     phone: Mapped[str | None] = mapped_column(String, unique=True, nullable=True)
     username: Mapped[str | None] = mapped_column(String, unique=True, nullable=True)
     password_hash: Mapped[str | None] = mapped_column(String, nullable=True)
+    google_sub: Mapped[str | None] = mapped_column(String, unique=True, nullable=True)  # mã tài khoản Google (google_auth.py)
+    # Email Google đã xác minh, ghi lại mỗi lần đăng nhập Google. Khác trường email (người dùng tự sửa được ở Hồ sơ):
+    # chỉ trường này được dùng để cấp quyền xem bài giảng theo email (access.py).
+    google_email: Mapped[str | None] = mapped_column(String, nullable=True, index=True)
     created_at: Mapped[str] = mapped_column(String, default="")
     # Thông tin cá nhân
     birth_date: Mapped[str] = mapped_column(String, default="")  # YYYY-MM-DD
     gender: Mapped[str] = mapped_column(String, default="")
     email: Mapped[str] = mapped_column(String, default="")
+    email_notify: Mapped[bool] = mapped_column(Boolean, default=True)  # nhận email nhắc lịch (reminders.py); học viên tự tắt ở Hồ sơ
     address: Mapped[str] = mapped_column(String, default="")
     # Hồ sơ giảng dạy
     school: Mapped[str] = mapped_column(String, default="")  # trường / cơ sở đào tạo
@@ -53,6 +58,9 @@ class Course(Base):
     outcomes: Mapped[list] = mapped_column(JSON, default=list)
     updated_at: Mapped[str] = mapped_column(String)
     learners: Mapped[int] = mapped_column(Integer, default=0)
+    # Ai được xem (access.py): "" = chưa chọn (phải chọn trước khi xuất bản), "cong-khai" = mọi học viên, "theo-lop" = lớp trong access_classes
+    access_mode: Mapped[str] = mapped_column(String, default="")
+    access_classes: Mapped[list] = mapped_column(JSON, default=list)  # mã lớp (của giảng viên chủ khóa) được xem khi access_mode = theo-lop
     lessons: Mapped[list["Lesson"]] = relationship(back_populates="course", cascade="all, delete-orphan", order_by="Lesson.week")
     documents: Mapped[list["Document"]] = relationship(back_populates="course", cascade="all, delete-orphan")
 
@@ -89,6 +97,8 @@ class Lesson(Base):
     quiz: Mapped[list] = mapped_column(JSON, default=list)
     avatar_id: Mapped[str | None] = mapped_column(String, nullable=True)
     audio_path: Mapped[str | None] = mapped_column(String, nullable=True)  # bản thu giọng giảng
+    slide_media: Mapped[dict | None] = mapped_column(JSON, nullable=True)
+    video_job: Mapped[dict | None] = mapped_column(JSON, nullable=True)
     live: Mapped[dict | None] = mapped_column(JSON, nullable=True)  # bản đang hiện cho học viên (chụp lúc xuất bản); None = học viên chưa thấy buổi này
     concept_map: Mapped[dict | None] = mapped_column(JSON, nullable=True)  # sơ đồ kiến thức giảng viên đang soạn (xem concepts.py); học viên xem bản trong live
     course: Mapped[Course] = relationship(back_populates="lessons")
@@ -160,6 +170,24 @@ class StudySchedule(Base):
     created_at: Mapped[str] = mapped_column(String)
     reminded: Mapped[bool] = mapped_column(Boolean, default=False)
     table_id: Mapped[str | None] = mapped_column(String, nullable=True)
+    # Bổ sung 2026-11-27 (đặt lịch phòng học): giờ kết thúc, mở cho mọi người, thư ký, danh sách người đã nhận tham gia.
+    end_at: Mapped[str | None] = mapped_column(String, nullable=True)  # UTC; lịch cũ chưa có thì coi như dài 60 phút
+    open_all: Mapped[bool] = mapped_column(Boolean, default=False)  # True = mọi người dùng đều thấy và tự bấm tham gia được
+    secretary_id: Mapped[str | None] = mapped_column(String, nullable=True)  # thư ký; trống = chủ phòng kiêm thư ký
+    participants: Mapped[list] = mapped_column(JSON, default=list)  # mã người dùng đã bấm "Tham gia" (không tính chủ phòng)
+
+
+class StudyScheduleFile(Base):
+    """Tệp của một buổi đã đặt lịch: tài liệu gửi trước buổi (kind=truoc) hoặc bản tổng hợp sau buổi do thư ký tải (kind=tong-hop)."""
+    __tablename__ = "study_schedule_files"
+    id: Mapped[str] = mapped_column(String, primary_key=True)
+    schedule_id: Mapped[str] = mapped_column(String, index=True)
+    kind: Mapped[str] = mapped_column(String)
+    name: Mapped[str] = mapped_column(String)
+    path: Mapped[str] = mapped_column(String)
+    size: Mapped[int] = mapped_column(Integer, default=0)
+    uploader_id: Mapped[str] = mapped_column(String)
+    at: Mapped[str] = mapped_column(String)
 
 
 # Tin nhắn chat trong bàn (có thể kèm ảnh, video, tệp; tự xóa sau 30 ngày).

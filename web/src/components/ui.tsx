@@ -2,6 +2,11 @@
 import type { ReactNode } from 'react';
 import type { CourseStatus, LessonState } from '@/types/domain';
 
+/** Keep wide data inside its own keyboard-scrollable viewport. */
+export function TableViewport({ children }: { children: ReactNode }) {
+  return <div className="table-viewport" role="region" aria-label="Bảng dữ liệu, cuộn ngang để xem thêm" tabIndex={0}>{children}</div>;
+}
+
 export function PageHead({ title, lead, actions }: { title: string; lead?: ReactNode; actions?: ReactNode }) {
   return (
     <div className="page-head">
@@ -34,11 +39,11 @@ export const LessonBadge = ({ s }: { s: LessonState }) => <span className={`badg
 export const AiTag = () => <span className="badge ai">Do AI tạo</span>;
 
 /** Hình tượng giảng viên chibi (minh họa tĩnh; chỗ gắn video nhép miệng sau này). */
-export function Chibi({ size = 150, talking = false }: { size?: number; talking?: boolean }) {
+export function Chibi({ size = 150, talking = false, theme = 'chibi' }: { size?: number; talking?: boolean; theme?: 'chibi' | 'giang-duong' }) {
   return (
     <svg width={size} height={size * 1.15} viewBox="0 0 120 138" aria-label="Hình tượng giảng viên">
       <ellipse cx="60" cy="132" rx="38" ry="5" fill="#e3e6d8" />
-      <path d="M22 132c0-26 17-40 38-40s38 14 38 40z" fill="#4e5a31" />
+      <path d="M22 132c0-26 17-40 38-40s38 14 38 40z" fill={theme === 'giang-duong' ? '#0891b2' : '#4e5a31'} />
       <path d="M50 94l10 14 10-14z" fill="#fff" />
       <path d="M57 100h6l-1 18h-4z" fill="#8c4f23" />
       <circle cx="60" cy="56" r="34" fill="#f3d9c2" />

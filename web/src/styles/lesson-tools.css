@@ -1,0 +1,30 @@
+/* Công cụ học tập dưới trình phát: Phụ đề, Ghi chú, Flashcards, FAQ (components/lesson-tabs) */
+.lt-pad { padding: 14px 18px; display: grid; gap: 10px; }
+.lt-form { display: grid; gap: 8px; padding: 12px; border: 1px solid var(--border); border-radius: var(--r); background: var(--surface-muted); }
+.lt-item { display: flex; gap: 10px; align-items: flex-start; padding: 10px 0; border-top: 1px solid var(--border); }
+.lt-body { flex: 1; margin: 0; white-space: pre-wrap; word-wrap: break-word; font-size: 16.5px; }
+.lt-edit { flex: 1; display: flex; gap: 6px; align-items: flex-start; }
+.linklike { border: 0; background: none; color: var(--accent-strong); cursor: pointer; font: inherit; padding: 0; text-decoration: underline; }
+
+/* Phụ đề */
+.sub-list { max-height: 340px; overflow-y: auto; border-top: 1px solid var(--border); position: relative; }
+.sub-row { display: flex; align-items: flex-start; gap: 6px; border-bottom: 1px solid var(--border); padding-right: 10px; }
+.sub-row.on { background: var(--accent-softer); box-shadow: inset 3px 0 0 var(--accent); }
+.sub-main { flex: 1; display: flex; gap: 12px; align-items: flex-start; text-align: left; background: none; border: 0; padding: 10px 14px; cursor: pointer; font: inherit; color: var(--text); }
+.sub-main:hover { background: var(--surface-muted); }
+.sub-text { display: grid; gap: 2px; font-size: 16px; }
+.sub-text span { color: var(--text-2); }
+.sub-act { display: flex; gap: 4px; padding-top: 8px; flex-wrap: wrap; justify-content: flex-end; }
+@media (max-width: 640px) { .sub-row { flex-direction: column; } .sub-act { padding: 0 14px 8px; justify-content: flex-start; } }
+
+/* Flashcard lật */
+.fc { min-height: 150px; display: grid; place-content: center; gap: 8px; text-align: center; padding: 20px; border: 1px solid var(--accent-line); border-radius: 12px; background: var(--accent-softer); cursor: pointer; font: inherit; color: var(--text); }
+.fc.back { background: var(--ok-soft); border-color: var(--ok-line); }
+.fc b { font-size: 20px; line-height: 1.4; white-space: pre-wrap; }
+
+/* FAQ */
+.faq-item { border: 1px solid var(--border); border-radius: var(--r); padding: 10px 12px; display: grid; gap: 6px; background: var(--surface); }
+.faq-item.hidden { opacity: .65; border-style: dashed; }
+.faq-a { margin: 0; white-space: pre-wrap; font-size: 16.5px; color: var(--text-2); }
+.faq-editor { display: grid; gap: 8px; padding: 12px; border: 1px solid var(--accent-line); border-radius: var(--r); background: var(--accent-softer); }
+.faq-editor .field { display: grid; gap: 4px; margin: 0; }

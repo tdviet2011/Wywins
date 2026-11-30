@@ -1,3 +1,4 @@
+import { TableViewport } from '@/components/ui';
 // Bảng tài liệu gốc: tên, loại, dung lượng, ngày tải; nút mở xem và xóa.
 import { Download, Eye, FileText, FileType2, Presentation, Trash2 } from 'lucide-react';
 import type { SourceDocument } from '@/types/domain';
@@ -10,7 +11,7 @@ export const fmtSize = (kb: number) => (kb >= 1024 ? `${(kb / 1024).toFixed(1)} 
 /** Bảng tài liệu dùng chung ở "Tài liệu" và "Tài liệu gốc" của từng khóa. */
 export function DocTable({ docs, showCourse, onDelete, extra }: { docs: SourceDocument[]; showCourse?: boolean; onDelete?: (d: SourceDocument) => void; extra?: (d: SourceDocument) => React.ReactNode }) {
   return (
-    <table className="table">
+    <TableViewport><table className="table">
       <thead><tr><th>Tệp</th>{showCourse && <th>Khóa học</th>}<th>Dung lượng</th><th>Ngày tải</th><th>Quyền sử dụng</th><th></th></tr></thead>
       <tbody>
         {docs.map((d) => {
@@ -35,6 +36,6 @@ export function DocTable({ docs, showCourse, onDelete, extra }: { docs: SourceDo
           );
         })}
       </tbody>
-    </table>
+    </table></TableViewport>
   );
 }

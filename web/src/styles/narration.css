@@ -1,0 +1,29 @@
+.narration-grid { display: grid; grid-template-columns: minmax(150px, .7fr) minmax(0, 2fr); align-items: start; gap: 16px; }
+.narration-modes { display: flex; flex-wrap: wrap; gap: 12px; }
+.narration-modes .btn { min-height: 48px; white-space: normal; }
+.narration-list { max-height: 450px; overflow: auto; }
+.narration-list button { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; overflow-wrap: anywhere; }
+.narration-preview { background: var(--navy-900); color: #eaf4ff; border-radius: var(--r); padding: 20px; }
+.narration-preview h2 { color: #fff; }
+.avatar-preview { min-height: 140px; position: relative; }
+.avatar-preview.with-avatar:is(.avatar-top-left,.avatar-bottom-left) { padding-inline-start: 108px; }
+.avatar-preview.with-avatar:is(.avatar-top-right,.avatar-bottom-right) { padding-inline-end: 108px; }
+.avatar-preview-image { position: absolute; display: grid; place-items: center; }
+.avatar-preview[class*="avatar-top"] .avatar-preview-image { top: 8px; }
+.avatar-preview[class*="avatar-bottom"] .avatar-preview-image { bottom: 8px; }
+.avatar-preview[class$="left"] .avatar-preview-image { left: 8px; }
+.avatar-preview[class$="right"] .avatar-preview-image { right: 8px; }
+.narration-preview .slide-body.compact ul { font-size: 14px; }
+.narration-script { padding-block: 16px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.narration-form { margin-top: 12px; }
+.narration-grid audio { width: 100%; max-width: 500px; }
+.narration-form input[type=file] { position: absolute; inline-size: 1px; block-size: 1px; opacity: 0; }
+.narration-form label:focus-within { outline: 2px solid var(--teal-700); }
+.narration-captions { border-top: 1px solid var(--border); padding-top: 16px; }
+.narration-captions summary { cursor: pointer; font-weight: 600; }
+.narration-cue { display: grid; grid-template-columns: repeat(2, minmax(80px, 140px)); align-items: start; gap: 8px; margin-top: 10px; border-bottom: 1px solid var(--border); padding-bottom: 8px; }
+.narration-cue-text { grid-column: 1/-1; }
+.video-warnings { padding-inline-start: 24px; }
+.video-warnings a { color: var(--accent-strong); text-decoration: underline; }
+.lesson-video-preview { width: 100%; max-width: 960px; background: var(--navy-950); border-radius: var(--r); }
+@media (max-width: 1150px) { .narration-grid { grid-template-columns: minmax(0, 1fr); } .narration-list { max-height: 200px; } }

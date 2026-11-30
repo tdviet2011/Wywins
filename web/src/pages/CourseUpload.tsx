@@ -49,7 +49,7 @@ function Inner({ course }: { course: Course }) {
     <PageFrame crumbs={[{ label: 'Khóa học', to: '/khoa-hoc' }, { label: course.code, to: `/khoa-hoc/${course.id}` }, { label: 'Tài liệu' }]}>
       <PageHead title="Tài liệu gốc" lead="Tài liệu là nguồn để soạn bài: mọi buổi học sẽ dẫn ngược về đây." />
       <CourseStepper course={course} active="tai-lieu" />
-      <div className="grid two">
+      <div className="grid two upload-layout">
         <div className="stack">
           <Card title="Nhập tài liệu">
             <UploadBox onFiles={upload} disabled={busy || !rights} />
@@ -66,10 +66,7 @@ function Inner({ course }: { course: Course }) {
                 : <DocTable docs={library} showCourse extra={(d) => <button className="btn sm" disabled={!d.hasFile} onClick={async () => { try { await api.attachDocument(course.id, d.id); await refresh(); } catch (x) { setErr((x as Error).message); } }}>Dùng cho khóa này</button>} />}
             </Card>
           )}
-          <Card title="Tài liệu của khóa" sub={`${own.length} tệp`} aside={<Link to={`/khoa-hoc/${course.id}/ra-soat`} className="btn sm ghost"><FileDiff size={14} />Rà soát học liệu</Link>} flush>
-            {own.length === 0 ? <Empty title="Chưa có tài liệu">Nhập tệp ở trên hoặc chọn từ kho.</Empty>
-              : <DocTable docs={own} extra={(d) => <DocVersionTools doc={d} versions={versions} />} onDelete={async (d) => { await api.deleteDocument(d.id); await refresh(); }} />}
-          </Card>
+
         </div>
         <Card title="Bước tiếp theo">
           <p className="muted">Khi đã đủ tài liệu, tạo lộ trình {course.weeks} buổi. Bạn sẽ xem và sửa lộ trình ở bước sau.</p>
@@ -77,6 +74,12 @@ function Inner({ course }: { course: Course }) {
           <button className="btn ghost mt-8" style={{ width: '100%' }} disabled={own.length === 0} onClick={() => nav(`/khoa-hoc/${course.id}/duyet-1`)}>Bỏ qua, tự soạn lộ trình</button>
           <p className="small muted mt-16">Chưa gắn AI thật: lộ trình được tạo là khung nháp để bạn tự điền nội dung.</p>
         </Card>
+        <div className="upload-documents">
+          <Card title="Tài liệu của khóa" sub={`${own.length} tệp`} aside={<Link to={`/khoa-hoc/${course.id}/ra-soat`} className="btn sm ghost"><FileDiff size={14} />Rà soát học liệu</Link>} flush>
+            {own.length === 0 ? <Empty title="Chưa có tài liệu">Nhập tệp ở trên hoặc chọn từ kho.</Empty>
+              : <DocTable docs={own} extra={(d) => <DocVersionTools doc={d} versions={versions} />} onDelete={async (d) => { await api.deleteDocument(d.id); await refresh(); }} />}
+          </Card>
+        </div>
       </div>
     </PageFrame>
   );

@@ -1,7 +1,8 @@
 /* SƠ ĐỒ KIẾN THỨC (tính năng 5): sơ đồ SVG, khung chi tiết khái niệm, trang soạn sơ đồ của giảng viên. */
 .cm-view { padding: 14px 20px 18px; min-width: 0; }
 /* Sơ đồ rộng hơn khung thì cuộn ngang TRONG khung, trang không bị cuộn ngang */
-.cm-scroll { overflow-x: auto; overflow-y: hidden; max-width: 100%; border: 1px solid var(--border); border-radius: var(--r-lg); background: var(--surface-muted); background-image: radial-gradient(var(--border) 1px, transparent 1px); background-size: 18px 18px; -webkit-overflow-scrolling: touch; }
+.cm-zoom { margin-block: 8px; }
+.cm-scroll { overflow: auto; max-height: 540px; max-width: 100%; border: 1px solid var(--border); border-radius: var(--r-lg); background: var(--surface-muted); background-image: radial-gradient(var(--border) 1px, transparent 1px); background-size: 18px 18px; -webkit-overflow-scrolling: touch; }
 .cm-svg { display: block; margin: 0 auto; max-width: none; }
 .cm-node { cursor: pointer; outline: none; }
 .cm-node rect { fill: var(--surface); stroke: var(--accent-line); stroke-width: 1.5; transition: fill .15s, stroke .15s; }
@@ -20,10 +21,10 @@
 
 .cm-detail { margin-top: 14px; border: 1px solid var(--border); border-radius: var(--r-lg); background: var(--surface); box-shadow: var(--shadow-card); }
 .cm-detail-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 16px 0; }
-.cm-detail-head h3 { font-size: 16px; margin: 0; }
+.cm-detail-head h3 { font-size: 20px; margin: 0; }
 .cm-dtabs { padding: 0 16px; gap: 18px; overflow-x: auto; }
 .cm-dtabs button { white-space: nowrap; }
-.cm-detail-body { padding: 14px 16px 16px; font-size: 14px; line-height: 1.6; }
+.cm-detail-body { padding: 14px 16px 16px; font-size: 16.5px; line-height: 1.6; }
 .cm-explain { margin: 0; }
 .cm-links { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 12px; }
 .cm-links .chip { cursor: pointer; font-family: var(--font-sans); white-space: normal; text-align: left; }
@@ -33,14 +34,14 @@
 .cm-quiz:first-child { border-top: 0; padding-top: 0; }
 .cm-quiz p { margin: 0 0 8px; }
 .cm-opts { display: grid; gap: 6px; }
-.cm-opt { display: flex; gap: 10px; align-items: flex-start; text-align: left; padding: 8px 12px; border: 1px solid var(--border-strong); border-radius: var(--r); background: var(--surface); font-size: 13.5px; cursor: pointer; }
+.cm-opt { display: flex; gap: 10px; align-items: flex-start; text-align: left; padding: 8px 12px; border: 1px solid var(--border-strong); border-radius: var(--r); background: var(--surface); font-size: 14.5px; cursor: pointer; }
 .cm-opt:hover:not(:disabled) { background: var(--accent-softer); border-color: var(--accent); }
 .cm-opt:disabled { cursor: default; }
 .cm-opt .mono { color: var(--text-3); font-weight: 600; }
 .cm-opt.right { background: var(--ok-soft); border-color: var(--ok-line); color: var(--ok); }
 .cm-opt.wrong { background: var(--danger-soft); border-color: var(--danger-line); color: var(--danger); }
 .cm-opt.dim { opacity: .6; }
-.cm-result { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: 13.5px; font-weight: 600; flex-wrap: wrap; }
+.cm-result { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: 14.5px; font-weight: 600; flex-wrap: wrap; }
 .cm-result.ok { color: var(--ok); }
 .cm-result.bad { color: var(--danger); }
 .cm-result .btn { margin-left: auto; }
@@ -51,16 +52,16 @@
 .cme-bar .spacer { flex: 1; }
 .cme-grid { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 16px; align-items: start; }
 .cme-list { display: grid; gap: 4px; }
-.cme-list button.item { text-align: left; padding: 8px 10px; border: 1px solid var(--border); border-radius: var(--r); background: var(--surface); font-size: 13.5px; cursor: pointer; }
+.cme-list button.item { text-align: left; padding: 8px 10px; border: 1px solid var(--border); border-radius: var(--r); background: var(--surface); font-size: 14.5px; cursor: pointer; }
 .cme-list button.item.on { border-color: var(--accent); background: var(--accent-softer); font-weight: 600; }
 .cme-form { border: 1px solid var(--border); border-radius: var(--r-lg); padding: 14px 16px; min-width: 0; }
 .cme-form .textarea { height: auto; min-height: 76px; padding: 8px 12px; }
 .cme-quiz { display: grid; gap: 6px; }
-.cme-quiz label { display: flex; gap: 8px; align-items: flex-start; font-size: 13px; }
+.cme-quiz label { display: flex; gap: 8px; align-items: flex-start; font-size: 14.5px; }
 .cme-edges { display: grid; gap: 8px; }
 .cme-edge { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) minmax(0, 1fr) auto; gap: 8px; align-items: center; }
 .cme-edge .select, .cme-edge .input { width: 100%; min-width: 0; }
-.cme h4 { font-size: 14px; margin: 0 0 8px; }
+.cme h4 { font-size: 16.5px; margin: 0 0 8px; }
 @media (max-width: 900px) {
   .cme-grid { grid-template-columns: 1fr; }
   .cme-list { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }

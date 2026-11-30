@@ -50,7 +50,7 @@ function TeacherView() {
             const st = s?.requests?.[tid];
             return (
               <div key={tid} className="list-item" style={{ cursor: 'default' }}>
-                <div style={{ flex: 1, minWidth: 0 }}><b style={{ fontSize: 13.5 }}>{g.name}</b><div className="small muted">{g.people.join(', ')}</div></div>
+                <div style={{ flex: 1, minWidth: 0 }}><b style={{ fontSize: 16 }}>{g.name}</b><div className="small muted">{g.people.join(', ')}</div></div>
                 {tid === myId ? <span className="chip">Đang ngồi</span>
                   : st === 'cho' ? <span className="chip">Đã gửi yêu cầu</span>
                   : <button className="btn sm" onClick={() => act(() => api.study.request(tid))}><Hand size={14} />{st === 'tu-choi' ? 'Xin lại' : 'Xin tham gia'}</button>}
@@ -207,7 +207,7 @@ function LearnerView() {
             {others.map((t) => (
               <div key={t.id} className="list-item" style={{ cursor: 'default' }}>
                 <div style={{ flex: 1, minWidth: 0 }}>
-                  <b style={{ fontSize: 13.5 }}>{t.locked && <Lock size={12} style={{ marginRight: 4 }} />}{t.name}</b>
+                  <b style={{ fontSize: 16 }}>{t.locked && <Lock size={12} style={{ marginRight: 4 }} />}{t.name}</b>
                   <div className="small muted">{t.courseCode ? `${t.courseCode} · ` : ''}{t.memberCount}/{t.capacity} chỗ{t.onlineCount > 0 ? ` · ${t.onlineCount} online` : ''}</div>
                   <div className="mt-8" style={{ display: 'flex', gap: 4 }}>{t.members.map((m) => <span key={m.userId} className={`seat sm ${m.online ? 'on' : ''}`} title={m.name}>{initial(m.name)}</span>)}</div>
                 </div>

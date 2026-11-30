@@ -1,6 +1,9 @@
 /**
  * Lớp học 3D (Three.js): giảng đường bậc thang, bục giảng, màn chiếu; nhân vật khối vuông hiện tên, mic, camera.
  * Học viên đổi ghế bằng nhãn "Ngồi đây"; giảng viên đi lại bằng W A S D.
+ * Góc camera (2026-11-29): ngoài góc của tôi / thứ ba / toàn cảnh còn có
+ *  - camView="board": CẬN BẢNG, camera đặt thẳng trước màn chiếu, bảng vừa khít khung (vẽ bảng nét gấp đôi), cuộn để phóng to, kéo để dời;
+ *  - camView="lecturer": GÓC GIẢNG VIÊN, camera trên bục giảng nhìn xuống lớp, kéo để nhìn quanh, cuộn để thu phóng.
  */
 import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
@@ -9,7 +12,7 @@ import type { PresentState } from '@/lib/useTableCall';
 import { withToken } from '@/services/api';
 
 export interface Seat3D { userId: string; name: string; role: string; me: boolean; online: boolean; mic: boolean; cam: boolean; speaking: boolean; stream: MediaStream | null }
-interface Props { seats: Seat3D[]; capacity: number; tableName: string; present: PresentState | null; showAvatars: boolean; avatarScale: number; firstPerson: boolean; thirdPerson?: boolean; myGesture?: 'none' | 'raise' | 'wave' | 'hit'; throwEvent?: { n: number; from: string; to: string } | null; posRef?: { current: Record<string, { x: number; z: number; ry: number; at: number }> }; onMove?: (x: number, z: number, ry: number) => void; hideScreens?: boolean; gestures?: Record<string, 'none' | 'raise' | 'wave' | 'hit'>; onLost?: () => void; seatMap?: Record<string, number>; onPickSeat?: (slot: number) => void; screenStream?: MediaStream | null; hideNames?: boolean }
+interface Props { seats: Seat3D[]; capacity: number; tableName: string; present: PresentState | null; showAvatars: boolean; avatarScale: number; firstPerson: boolean; thirdPerson?: boolean; myGesture?: 'none' | 'raise' | 'wave' | 'hit'; throwEvent?: { n: number; from: string; to: string } | null; posRef?: { current: Record<string, { x: number; z: number; ry: number; at: number }> }; onMove?: (x: number, z: number, ry: number) => void; hideScreens?: boolean; gestures?: Record<string, 'none' | 'raise' | 'wave' | 'hit'>; onLost?: () => void; seatMap?: Record<string, number>; onPickSeat?: (slot: number) => void; screenStream?: MediaStream | null; hideNames?: boolean; camView?: 'board' | 'lecturer' }
 
 const SKIN = ['#f6d3b3', '#f1c29b', '#e0a87c', '#c98f66', '#fbe0c8'];
 const HAIR = ['#2b1d16', '#4a2f1d', '#1c1c24', '#7a4a21', '#a0522d', '#3a2a5a', '#14406b'];
@@ -23,7 +26,7 @@ function labelTexture(name: string, mic: boolean, gv: boolean, speaking: boolean
   g.fillStyle = speaking ? 'rgba(16,185,129,.95)' : 'rgba(8,24,52,.82)';
   const r = 40; g.beginPath(); g.roundRect(4, 14, 376, 68, r); g.fill();
   g.strokeStyle = gv ? '#f59e0b' : 'rgba(120,200,255,.6)'; g.lineWidth = 3; g.stroke();
-  g.fillStyle = '#fff'; g.font = '600 34px system-ui, sans-serif'; g.textBaseline = 'middle';
+  g.fillStyle = '#fff'; g.font = '600 34px "Be Vietnam Pro", system-ui, sans-serif'; g.textBaseline = 'middle';
   const text = (gv ? 'GV · ' : '') + name.split(' ').slice(-2).join(' ');
   g.fillText(text.length > 16 ? text.slice(0, 15) + '…' : text, 24, 49);
   g.fillStyle = mic ? '#34d399' : '#94a3b8';
@@ -43,14 +46,15 @@ function deckImage(url: string, onLoad: () => void): HTMLImageElement | null {
   return null;
 }
 
-function boardTexture(tableName: string, present: PresentState | null, onImg: () => void = () => undefined) {
-  const c = document.createElement('canvas'); c.width = 1024; c.height = 576;
-  const g = c.getContext('2d')!;
+function boardTexture(tableName: string, present: PresentState | null, onImg: () => void = () => undefined, hd = false) {
+  const k = hd ? 2 : 1; // chế độ Cận bảng: vẽ nét gấp đôi (2048x1152) để chữ trên slide không mờ khi phóng to
+  const c = document.createElement('canvas'); c.width = 1024 * k; c.height = 576 * k;
+  const g = c.getContext('2d')!; g.scale(k, k);
   if (!present) {
     g.fillStyle = '#f4fbff'; g.fillRect(0, 0, 1024, 576);
     const gr = g.createLinearGradient(0, 0, 1024, 576); gr.addColorStop(0, '#dff1ff'); gr.addColorStop(1, '#fff'); g.fillStyle = gr; g.fillRect(0, 0, 1024, 576);
-    g.fillStyle = '#0b4a73'; g.font = '700 56px system-ui, sans-serif'; g.textAlign = 'center'; g.fillText(tableName.slice(0, 28), 512, 250);
-    g.fillStyle = '#4f7a99'; g.font = '30px system-ui, sans-serif'; g.fillText('Bấm "Trình chiếu" để chiếu slide lên bảng', 512, 330);
+    g.fillStyle = '#0b4a73'; g.font = '700 56px "Be Vietnam Pro", system-ui, sans-serif'; g.textAlign = 'center'; g.fillText(tableName.slice(0, 28), 512, 250);
+    g.fillStyle = '#202020'; g.font = '30px "Be Vietnam Pro", system-ui, sans-serif'; g.fillText('Bấm "Trình chiếu" để chiếu slide lên bảng', 512, 330);
   } else {
     const s = present.deck.slides[present.index];
     g.fillStyle = '#ffffff'; g.fillRect(0, 0, 1024, 576);
@@ -59,17 +63,17 @@ function boardTexture(tableName: string, present: PresentState | null, onImg: ()
     if (pic) { // trang có ảnh (PDF, hoặc slide PowerPoint có hình): ảnh to bên trái/giữa, chữ nếu có thì ở dải dưới
       g.fillStyle = '#eef3f8'; g.fillRect(0, 0, 1024, 576);
       if (im) { const hasText = (s?.bullets.length ?? 0) > 0; const maxH = hasText ? 360 : 576, sc = Math.min(1024 / im.naturalWidth, maxH / im.naturalHeight); const w = im.naturalWidth * sc, h = im.naturalHeight * sc; g.drawImage(im, (1024 - w) / 2, hasText ? 10 : (576 - h) / 2, w, h); }
-      else { g.fillStyle = '#4f7a99'; g.font = '30px system-ui, sans-serif'; g.textAlign = 'center'; g.fillText('Đang tải trang…', 512, 290); }
+      else { g.fillStyle = '#202020'; g.font = '30px "Be Vietnam Pro", system-ui, sans-serif'; g.textAlign = 'center'; g.fillText('Đang tải trang…', 512, 290); }
     }
     g.fillStyle = '#0e7fa3'; g.fillRect(0, 0, 1024, 14);
-    g.fillStyle = '#0b1a30'; g.textAlign = 'left'; g.font = '700 50px system-ui, sans-serif';
+    g.fillStyle = '#0b1a30'; g.textAlign = 'left'; g.font = '700 50px "Be Vietnam Pro", system-ui, sans-serif';
     if (!pic) wrap(g, s?.title ?? '', 48, 100, 930, 58, 2);
-    g.fillStyle = '#25405a'; g.font = '34px system-ui, sans-serif';
+    g.fillStyle = '#202020'; g.font = '34px "Be Vietnam Pro", system-ui, sans-serif';
     let y = pic ? 400 : 230;
-    for (const b of (s?.bullets ?? []).slice(0, pic ? 3 : 6)) { g.fillStyle = '#0e9fb5'; g.fillText('•', 48, y); g.fillStyle = '#25405a'; y = wrap(g, b, 84, y, 890, 44, 2) + 14; if (y > 540) break; }
-    g.fillStyle = '#7b93aa'; g.font = '24px system-ui, sans-serif'; g.textAlign = 'right'; g.fillText(`${present.index + 1}/${present.deck.slides.length}`, 1000, 556);
+    for (const b of (s?.bullets ?? []).slice(0, pic ? 3 : 6)) { g.fillStyle = '#0e9fb5'; g.fillText('•', 48, y); g.fillStyle = '#202020'; y = wrap(g, b, 84, y, 890, 44, 2) + 14; if (y > 540) break; }
+    g.fillStyle = '#343434'; g.font = '24px "Be Vietnam Pro", system-ui, sans-serif'; g.textAlign = 'right'; g.fillText(`${present.index + 1}/${present.deck.slides.length}`, 1000, 556);
   }
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = hd ? 8 : 4; return t;
 }
 function wrap(g: CanvasRenderingContext2D, text: string, x: number, y: number, maxW: number, lh: number, maxLines: number) {
   const words = text.split(' '); let line = ''; let lines = 0;
@@ -265,7 +269,7 @@ export default function Classroom3D(props: Props) {
       const cvs = document.createElement('canvas'); cvs.width = 320; cvs.height = 96; const g = cvs.getContext('2d')!;
       g.fillStyle = 'rgba(8,24,52,.9)'; g.beginPath(); g.roundRect(6, 10, 308, 76, 38); g.fill(); g.strokeStyle = '#5eead4'; g.lineWidth = 5; g.stroke();
       g.fillStyle = '#5eead4'; g.beginPath(); g.roundRect(30, 28, 22, 22, 4); g.fill(); g.fillRect(30, 52, 22, 5); g.fillRect(32, 57, 4, 12); g.fillRect(46, 57, 4, 12); // biểu tượng cái ghế
-      g.fillStyle = '#fff'; g.font = '700 38px system-ui, sans-serif'; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText(`#${i + 1} Ngồi đây`, 68, 50);
+      g.fillStyle = '#fff'; g.font = '700 38px "Be Vietnam Pro", system-ui, sans-serif'; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText(`#${i + 1} Ngồi đây`, 68, 50);
       const tx = new THREE.CanvasTexture(cvs); tx.colorSpace = THREE.SRGBColorSpace;
       const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tx, transparent: true, depthTest: false })); sp.scale.set(0.9, 0.27, 1); sp.position.set(v.x, v.y + 0.8, v.z + 0.78); sp.renderOrder = 6; sp.userData.slot = i; sp.visible = false; scene.add(sp); markers.push(sp);
     });
@@ -322,7 +326,7 @@ export default function Classroom3D(props: Props) {
           rig.slot = slot; rig.slotPos = { x: d.x, z: d.z + 0.78 }; rig.slotY = d.y; place(rig);
         }
         rig.group.scale.setScalar(p.avatarScale);
-        rig.group.visible = p.showAvatars || (s.cam && !p.hideScreens);
+        rig.group.userData.vis = p.showAvatars || (s.cam && !p.hideScreens); rig.group.visible = rig.group.userData.vis as boolean;
         rig.body.visible = p.showAvatars && !(p.firstPerson && s.me);
         // nhãn
         const key = `${s.name}|${s.mic}|${s.role}|${s.speaking}|${s.online}`;
@@ -330,7 +334,7 @@ export default function Classroom3D(props: Props) {
           rig.labelKey = key; const old = (rig.label.material as THREE.SpriteMaterial).map; (rig.label.material as THREE.SpriteMaterial).map = labelTexture(s.name + (s.me ? ' (bạn)' : ''), s.mic, standing, s.speaking); (rig.label.material as THREE.SpriteMaterial).needsUpdate = true; old?.dispose();
         }
         (rig.label.material as THREE.SpriteMaterial).opacity = s.online ? 1 : 0.5;
-        rig.label.visible = !(p.firstPerson && s.me) && !p.hideNames;
+        rig.label.visible = !(p.firstPerson && s.me) && !p.hideNames && p.camView !== 'board'; // Cận bảng: ẩn tên để không che chữ trên bảng
         // camera
         const sid = s.cam && s.stream ? s.stream.id : '';
         if (sid !== rig.streamId) {
@@ -353,14 +357,15 @@ export default function Classroom3D(props: Props) {
       for (const [id, rig] of rigs) if (!seen.has(id)) { rig.armL.removeFromParent(); rig.armR.removeFromParent(); scene.remove(rig.group); rigs.delete(id); }
       // bảng
       const scr = p.screenStream ?? null;
-      const sig = scr ? `screen:${scr.id}` : p.present ? `${p.present.deck.title}#${p.present.index}` : `none|${p.tableName}`;
+      const hd = p.camView === 'board';
+      const sig = scr ? `screen:${scr.id}` : (p.present ? `${p.present.deck.title}#${p.present.index}` : `none|${p.tableName}`) + (hd ? '|hd' : '');
       if ((slideMat as unknown as { sig?: string }).sig !== sig) {
         (slideMat as unknown as { sig?: string }).sig = sig; slideMat.map?.dispose();
         if (screenVideo) { screenVideo.srcObject = null; screenVideo = null; }
         if (scr) { // màn hình chia sẻ từ máy của một người hiện trên màn chiếu
           const v = document.createElement('video'); v.srcObject = scr; v.muted = true; v.playsInline = true; void v.play().catch(() => undefined); screenVideo = v;
           const tex = new THREE.VideoTexture(v); tex.colorSpace = THREE.SRGBColorSpace; slideMat.map = tex;
-        } else slideMat.map = boardTexture(p.tableName, p.present, () => { (slideMat as unknown as { sig?: string }).sig = ''; api.current?.sync(); });
+        } else slideMat.map = boardTexture(p.tableName, p.present, () => { (slideMat as unknown as { sig?: string }).sig = ''; api.current?.sync(); }, hd);
         slideMat.needsUpdate = true;
       }
     };
@@ -372,6 +377,12 @@ export default function Classroom3D(props: Props) {
 
     // Góc nhìn thứ nhất: kéo chuột hoặc ngón tay để quay đầu, cuộn để thu phóng
     const look = { yaw: 0, pitch: -0.08, fov: 58, drag: false, x: 0, y: 0 };
+    // Cận bảng: màn chiếu (giữa 0, cao 2,35 m, rộng 5,85 x 3,2); zoom 1 = vừa khít, kéo để dời khi phóng to. Góc giảng viên: đứng giữa bục nhìn xuống lớp.
+    const BOARD = { x: 0, y: 2.35, z: BZ + 0.1, w: 5.85, h: 3.2 }, BOARD_FOV = 40, BOARD_MAX = 6.5;
+    const LECT = new THREE.Vector3(0, 2.6, BZ + 1.6);
+    const bv = { zoom: 1, px: 0, py: 0, dist: 4, drag: false, x: 0, y: 0 };
+    const lv = { yaw: 0, pitch: -0.22, fov: 62, drag: false, x: 0, y: 0 };
+    const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
     const cv = renderer.domElement;
     // Bấm vào khung 3D (góc nhìn của tôi / thứ ba) để khóa chuột: di chuột là quay góc nhìn, Esc để thoát
     const locked = () => document.pointerLockElement === cv;
@@ -391,11 +402,24 @@ export default function Classroom3D(props: Props) {
     const pickAt = (e: PointerEvent) => { const r = cv.getBoundingClientRect(); ray.setFromCamera(new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), camera); const hit = ray.intersectObjects(markers.filter((m) => m.visible), false)[0]; return hit ? (hit.object.userData.slot as number) : -1; };
     const down = (e: PointerEvent) => {
       const p = live.current; click.x = e.clientX; click.y = e.clientY; click.t = performance.now();
+      if (p.camView && e.button === 0) { const d = p.camView === 'board' ? bv : lv; d.drag = true; d.x = e.clientX; d.y = e.clientY; try { cv.setPointerCapture(e.pointerId); } catch { /* bỏ qua */ } cv.style.cursor = 'grabbing'; return; }
       if (e.button === 0 && (p.firstPerson || p.thirdPerson) && !locked()) { try { const r = cv.requestPointerLock() as unknown as Promise<void> | undefined; r?.catch?.(() => undefined); } catch { /* trình duyệt không cho khóa chuột thì vẫn kéo để xoay */ } }
       if (!p.firstPerson || locked()) return; look.drag = true; look.x = e.clientX; look.y = e.clientY; cv.setPointerCapture(e.pointerId); cv.style.cursor = 'grabbing'; };
-    const move = (e: PointerEvent) => { if (mode === 'all' && live.current.onPickSeat && e.buttons === 0) cv.style.cursor = pickAt(e) >= 0 ? 'pointer' : 'default'; if (!look.drag) return; look.yaw += (e.clientX - look.x) * 0.0045; look.pitch += (e.clientY - look.y) * 0.0035; look.x = e.clientX; look.y = e.clientY; look.pitch = Math.max(-0.9, Math.min(0.8, look.pitch)); };
-    const up = (e: PointerEvent) => { if (mode === 'all' && live.current.onPickSeat && e.button === 0 && Math.hypot(e.clientX - click.x, e.clientY - click.y) < 6) { const sl = pickAt(e); if (sl >= 0) { live.current.onPickSeat(sl); const ms = live.current.seats.find((x) => x.me), mr = ms && rigs.get(ms.userId), d = seatSlots[sl]; if (mr && d) { mr.walk = { x: d.x, z: d.z + 0.78, ry: Math.PI, moving: 0 }; place(mr); live.current.onMove?.(d.x, d.z + 0.78, Math.PI); } } } look.drag = false; cv.style.cursor = live.current.firstPerson ? 'grab' : 'default'; try { cv.releasePointerCapture(e.pointerId); } catch { /* đã nhả */ } };
-    const wheel = (e: WheelEvent) => { if (!live.current.firstPerson) return; e.preventDefault(); look.fov = Math.max(28, Math.min(75, look.fov + e.deltaY * 0.03)); };
+    const move = (e: PointerEvent) => {
+      if (bv.drag) { // dời khung nhìn trên bảng: nội dung đi theo tay
+        const wpp = (2 * bv.dist * Math.tan(THREE.MathUtils.degToRad(BOARD_FOV / 2))) / Math.max(1, cv.clientHeight);
+        bv.px -= (e.clientX - bv.x) * wpp; bv.py += (e.clientY - bv.y) * wpp; bv.x = e.clientX; bv.y = e.clientY; return;
+      }
+      if (lv.drag) { lv.yaw = clamp(lv.yaw + (e.clientX - lv.x) * 0.0045, -0.95, 0.95); lv.pitch = clamp(lv.pitch + (e.clientY - lv.y) * 0.0035, -0.75, 0.25); lv.x = e.clientX; lv.y = e.clientY; return; }
+      if (mode === 'all' && live.current.onPickSeat && e.buttons === 0) cv.style.cursor = pickAt(e) >= 0 ? 'pointer' : 'default'; if (!look.drag) return; look.yaw += (e.clientX - look.x) * 0.0045; look.pitch += (e.clientY - look.y) * 0.0035; look.x = e.clientX; look.y = e.clientY; look.pitch = Math.max(-0.9, Math.min(0.8, look.pitch)); };
+    const up = (e: PointerEvent) => { if (mode === 'all' && live.current.onPickSeat && e.button === 0 && Math.hypot(e.clientX - click.x, e.clientY - click.y) < 6) { const sl = pickAt(e); if (sl >= 0) { live.current.onPickSeat(sl); const ms = live.current.seats.find((x) => x.me), mr = ms && rigs.get(ms.userId), d = seatSlots[sl]; if (mr && d) { mr.walk = { x: d.x, z: d.z + 0.78, ry: Math.PI, moving: 0 }; place(mr); live.current.onMove?.(d.x, d.z + 0.78, Math.PI); } } } look.drag = false; bv.drag = false; lv.drag = false; cv.style.cursor = live.current.firstPerson || live.current.camView === 'lecturer' ? 'grab' : live.current.camView === 'board' && bv.zoom > 1.01 ? 'grab' : 'default'; try { cv.releasePointerCapture(e.pointerId); } catch { /* đã nhả */ } };
+    const wheel = (e: WheelEvent) => {
+      const cvw = live.current.camView;
+      if (cvw === 'board') { e.preventDefault(); bv.zoom = clamp(bv.zoom * Math.exp(-e.deltaY * 0.0015), 1, 3); cv.style.cursor = bv.zoom > 1.01 ? 'grab' : 'default'; return; }
+      if (cvw === 'lecturer') { e.preventDefault(); lv.fov = clamp(lv.fov + e.deltaY * 0.03, 35, 75); return; }
+      if (!live.current.firstPerson) return; e.preventDefault(); look.fov = Math.max(28, Math.min(75, look.fov + e.deltaY * 0.03)); };
+    const dbl = () => { if (live.current.camView === 'board') { bv.zoom = 1; bv.px = 0; bv.py = 0; cv.style.cursor = 'default'; } };
+    cv.addEventListener('dblclick', dbl);
     cv.addEventListener('pointerdown', down); cv.addEventListener('pointermove', move); cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up); cv.addEventListener('wheel', wheel, { passive: false });
     let wasFp: boolean | null = null; let mode = '';
     // tay của mình ở góc nhìn thứ nhất gắn vào camera nên quay theo hướng nhìn
@@ -476,6 +500,9 @@ export default function Classroom3D(props: Props) {
     };
 
     let raf = 0; const t0 = performance.now(); let prevSit = true;
+    // Đổi góc nhìn thì camera bay mượt từ chỗ cũ sang chỗ mới (~0,55 giây) thay vì nhảy cụt.
+    const shown = { pos: camera.position.clone(), quat: camera.quaternion.clone(), fov: camera.fov };
+    let tw: { t0: number; pos: THREE.Vector3; quat: THREE.Quaternion; fov: number; endPos: THREE.Vector3; endQuat: THREE.Quaternion; endFov: number; orbit: boolean } | null = null;
     const loop = () => {
       raf = requestAnimationFrame(loop);
       const t = (performance.now() - t0) / 1000;
@@ -533,7 +560,26 @@ export default function Classroom3D(props: Props) {
       }
       hand.rotation.z = -t * 0.1;
       const fp = live.current.firstPerson; const meSeat = live.current.seats.find((x) => x.me); const meRig = meSeat ? rigs.get(meSeat.userId) : undefined;
-      if (fp && meRig) {
+      const prevMode = mode; const camView = live.current.camView;
+      if (camView === 'board') {
+        // CẬN BẢNG: nhìn thẳng vào màn chiếu, khoảng cách vừa đủ cho bảng khít khung hình (không lùi quá xa để bàn ghế không che)
+        if (mode !== 'board') { bv.zoom = 1; bv.px = 0; bv.py = 0; controls.enabled = false; cv.style.cursor = 'default'; }
+        if (camera.fov !== BOARD_FOV) { camera.fov = BOARD_FOV; camera.updateProjectionMatrix(); }
+        const th = Math.tan(THREE.MathUtils.degToRad(BOARD_FOV / 2));
+        const fit = Math.min(BOARD_MAX, Math.max(BOARD.h / 2 / th, BOARD.w / 2 / (th * camera.aspect)) * 1.2); // chừa lề cho thanh nút trên/dưới khung
+        bv.dist = fit / bv.zoom;
+        const mx = Math.max(0, BOARD.w / 2 - bv.dist * th * camera.aspect), my = Math.max(0, BOARD.h / 2 - bv.dist * th); // chỉ dời được khi bảng lớn hơn khung
+        bv.px = clamp(bv.px, -mx, mx); bv.py = clamp(bv.py, -my, my);
+        const lift = bv.dist * th * 0.07; // hạ camera một chút cho bảng nhích lên: phía dưới khung có hàng nút góc nhìn và dòng gợi ý
+        camera.position.set(BOARD.x + bv.px, BOARD.y + bv.py - lift, BOARD.z + bv.dist); camera.rotation.set(0, 0, 0);
+        wasFp = null; mode = 'board';
+      } else if (camView === 'lecturer') {
+        // GÓC GIẢNG VIÊN: đứng giữa bục giảng, nhìn xuống các dãy bàn; kéo để nhìn quanh (giới hạn, không quay ra sau)
+        if (mode !== 'lecturer') { lv.yaw = 0; lv.pitch = -0.22; lv.fov = 62; controls.enabled = false; cv.style.cursor = 'grab'; }
+        camera.position.copy(LECT); camera.rotation.order = 'YXZ'; camera.rotation.set(lv.pitch, Math.PI + lv.yaw, 0);
+        if (camera.fov !== lv.fov) { camera.fov = lv.fov; camera.updateProjectionMatrix(); }
+        wasFp = null; mode = 'lecturer';
+      } else if (fp && meRig) {
         if (wasFp !== true) { look.yaw = 0; look.pitch = -0.08; cv.style.cursor = 'grab'; }
         controls.enabled = false;
         const eye = meRig.base.clone(); eye.y += 1.13 * live.current.avatarScale; eye.z += meRig.sitting && !meRig.standing ? -0.02 : 0;
@@ -558,6 +604,23 @@ export default function Classroom3D(props: Props) {
         if (wasFp !== false) { camera.fov = 58; camera.updateProjectionMatrix(); camera.position.set(0, 9.5, 19); camera.rotation.set(0, 0, 0); controls.target.set(0, 0.3, 6.6); cv.style.cursor = 'default'; }
         controls.enabled = true; controls.update(); wasFp = false;
       }
+      // bay mượt khi vừa đổi góc nhìn: trộn từ khung hình đang hiện sang vị trí mới
+      if (prevMode && mode !== prevMode) tw = { t0: performance.now(), pos: shown.pos.clone(), quat: shown.quat.clone(), fov: shown.fov, endPos: camera.position.clone(), endQuat: camera.quaternion.clone(), endFov: camera.fov, orbit: mode === 'all' || mode === 'tp' };
+      if (tw) {
+        const k = Math.min(1, (performance.now() - tw.t0) / 550), e = k * k * (3 - 2 * k);
+        const ep = tw.orbit ? tw.endPos : camera.position.clone(), eq = tw.orbit ? tw.endQuat : camera.quaternion.clone(); // góc xoay quanh (orbit) lấy vị trí đích lúc vào chế độ
+        camera.position.lerpVectors(tw.pos, ep, e); camera.quaternion.slerpQuaternions(tw.quat, eq, e);
+        const f = tw.fov + (tw.endFov - tw.fov) * e; if (camera.fov !== f) { camera.fov = f; camera.updateProjectionMatrix(); }
+        if (k >= 1) tw = null;
+      }
+      shown.pos.copy(camera.position); shown.quat.copy(camera.quaternion); shown.fov = camera.fov;
+      // ẩn nhân vật đứng chắn camera: Cận bảng ẩn người ở giữa camera và bảng; Góc giảng viên ẩn người đứng trên bục cạnh camera
+      // (đang đứng ở chỗ giảng viên thì không thấy chính giảng viên chắn ngay bên cạnh; học viên ngồi dưới lớp vẫn hiện)
+      for (const rig of rigs.values()) {
+        const vis = rig.group.userData.vis !== false;
+        const block = mode === 'board' ? rig.base.z < camera.position.z - 0.3 : mode === 'lecturer' ? rig.base.z < LECT.z + 1.4 : false;
+        rig.group.visible = vis && !block;
+      }
       // camera lỗi vị trí (NaN) thì đặt lại, tránh khung chỉ còn màu nền
       if (!Number.isFinite(camera.position.x + camera.position.y + camera.position.z + camera.rotation.x + camera.rotation.y) || !Number.isFinite(controls.target.x + controls.target.y + controls.target.z)) {
         camera.position.set(0, 9.5, 19); camera.rotation.set(0, 0, 0); controls.target.set(0, 0.3, 6.6); look.yaw = 0; look.pitch = -0.08; mode = ''; wasFp = null;
@@ -568,7 +631,7 @@ export default function Classroom3D(props: Props) {
 
     return () => {
       document.removeEventListener('mousemove', lockMove); cv.removeEventListener('contextmenu', noMenu); if (locked()) document.exitPointerLock();
-      cv.removeEventListener('pointerdown', down); cv.removeEventListener('pointermove', move); cv.removeEventListener('pointerup', up); cv.removeEventListener('pointercancel', up); cv.removeEventListener('wheel', wheel);
+      cv.removeEventListener('dblclick', dbl); cv.removeEventListener('pointerdown', down); cv.removeEventListener('pointermove', move); cv.removeEventListener('pointerup', up); cv.removeEventListener('pointercancel', up); cv.removeEventListener('wheel', wheel);
       window.removeEventListener('keydown', kd); window.removeEventListener('keyup', ku); window.removeEventListener('blur', clearKeys); document.removeEventListener('visibilitychange', clearKeys); document.removeEventListener('focusout', clearKeys); document.removeEventListener('contextmenu', clearKeys);
       for (const f of flying) scene.remove(f.mesh);
       cancelAnimationFrame(raf); ro.disconnect(); controls.dispose(); api.current = null;

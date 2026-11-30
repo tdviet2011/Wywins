@@ -9,8 +9,8 @@ import { useApp } from '@/services/store/AppStore';
 import { GENDERS, MAJORS, TITLES, TITLE_LABELS, fullName, profileChecklist, profilePercent } from '@/lib/profile';
 import type { User } from '@/types/domain';
 
-type Form = Pick<User, 'name' | 'title' | 'birthDate' | 'gender' | 'email' | 'username' | 'address' | 'unit' | 'school' | 'major' | 'specialty' | 'years' | 'bio'>;
-const toForm = (u: User): Form => ({ name: u.name, title: u.title, birthDate: u.birthDate, gender: u.gender, email: u.email, username: u.username, address: u.address, unit: u.unit, school: u.school, major: u.major, specialty: u.specialty, years: u.years, bio: u.bio });
+type Form = Pick<User, 'name' | 'title' | 'birthDate' | 'gender' | 'email' | 'emailNotify' | 'username' | 'address' | 'unit' | 'school' | 'major' | 'specialty' | 'years' | 'bio'>;
+const toForm = (u: User): Form => ({ name: u.name, title: u.title, birthDate: u.birthDate, gender: u.gender, email: u.email, emailNotify: u.emailNotify !== false, username: u.username, address: u.address, unit: u.unit, school: u.school, major: u.major, specialty: u.specialty, years: u.years, bio: u.bio });
 
 export default function Profile() {
   const { user, updateProfile, changePassword } = useApp();
@@ -79,7 +79,7 @@ export default function Profile() {
 
       <form onSubmit={save} className="stack mt-16">
         <Card title={<span className="tp-title"><UserRound size={17} />Thông tin cá nhân</span>}>
-          <div className="grid half" style={{ gap: 16 }}>
+          <div className="grid half profile-grid" style={{ gap: 16 }}>
             {teacher && <div className="field"><label htmlFor="title">Học vị</label><select id="title" className="select" value={f.title} onChange={(e) => set('title', e.target.value)}>{TITLES.map((t) => <option key={t} value={t}>{TITLE_LABELS[t]}</option>)}</select></div>}
             <div className="field"><label htmlFor="name">Họ và tên</label>{input('name', { autoComplete: 'name' })}</div>
             <div className="field"><label htmlFor="phone">Số điện thoại</label><input id="phone" className="input" value={user.phone} readOnly disabled title="Số điện thoại dùng để đăng nhập, không đổi được" /></div>
@@ -88,12 +88,14 @@ export default function Profile() {
             <div className="field"><label htmlFor="username">Tên đăng nhập</label>{input('username', { autoComplete: 'username', placeholder: 'vd: minh.anh (để trống nếu không dùng)' })}</div>
             <div className="field"><label htmlFor="email">Email</label>{input('email', { type: 'email', autoComplete: 'email', placeholder: 'ten@truong.edu.vn' })}</div>
             <div className="field" style={{ gridColumn: '1 / -1' }}><label htmlFor="address">Địa chỉ</label>{input('address', { autoComplete: 'street-address' })}</div>
+            {/* Nhận email khi giảng viên đặt lịch học, hạn nộp, nhắc học (server/app/reminders.py) */}
+            <label className="check" style={{ gridColumn: '1 / -1' }}><input type="checkbox" checked={f.emailNotify} onChange={(e) => set('emailNotify', e.target.checked)} />Nhận email nhắc lịch học, hạn nộp bài và nhắc học{!f.email && ' (cần nhập email ở trên)'}</label>
           </div>
         </Card>
 
         {teacher ? (
           <Card title={<span className="tp-title"><GraduationCap size={17} />Hồ sơ giảng dạy</span>} sub="Thông tin này hiện trên các khóa học của bạn.">
-            <div className="grid half" style={{ gap: 16 }}>
+            <div className="grid half profile-grid" style={{ gap: 16 }}>
               <div className="field"><label htmlFor="school">Trường / cơ sở đào tạo</label>{input('school', { placeholder: 'Ví dụ: Trường Đại học Kinh tế' })}</div>
               <div className="field"><label htmlFor="unit">Khoa / bộ môn</label>{input('unit', { placeholder: 'Ví dụ: Khoa Kinh tế' })}</div>
               <div className="field"><label htmlFor="major">Ngành dạy</label>{input('major', { list: 'majors', placeholder: 'Chọn từ gợi ý hoặc tự gõ' })}<datalist id="majors">{MAJORS.map((m) => <option key={m} value={m} />)}</datalist></div>

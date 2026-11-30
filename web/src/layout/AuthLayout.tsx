@@ -26,7 +26,7 @@ export function AuthField({ label, icon, className, ...p }: { label?: ReactNode;
       <div className="ainput">
         {icon && <span className="ai-ico">{icon}</span>}
         <input {...p} type={isPw && show ? 'text' : p.type} />
-        {isPw && <button type="button" className="ai-eye" tabIndex={-1} aria-label={show ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'} onClick={() => setShow((x) => !x)}>{show ? <Eye size={18} /> : <EyeOff size={18} />}</button>}
+        {isPw && <button type="button" className="ai-eye" aria-pressed={show} aria-label={show ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'} onClick={() => setShow((x) => !x)}>{show ? <Eye size={18} /> : <EyeOff size={18} />}</button>}
       </div>
     </div>
   );

@@ -21,9 +21,9 @@
   --border: #dbe6ef;
   --border-strong: #c3d2df;
 
-  --text: #0b1a30;
-  --text-2: #3a4d64;
-  --text-3: #5b6e85;
+  --text: #111111;
+  --text-2: #202020; /* đậm hơn cho dễ đọc (2026-11-28) */
+  --text-3: #343434;
 
   --accent: #0891b2;
   --accent-strong: #0e7490;
@@ -49,8 +49,12 @@
 
   --font-serif: 'Be Vietnam Pro', system-ui, 'Segoe UI', sans-serif; /* tiêu đề dùng cùng họ chữ, đậm hơn */
   --font-sans: 'Be Vietnam Pro', system-ui, 'Segoe UI', sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  --font-mono: 'Be Vietnam Pro', system-ui, 'Segoe UI', sans-serif; /* thống nhất một font (2026-11-28); số vẫn đều cột nhờ tabular-nums */
   --r-sm: 6px; --r: 8px; --r-lg: 12px;
   --shadow-card: 0 1px 2px rgba(11, 26, 48, .05), 0 8px 24px -16px rgba(11, 26, 48, .18);
-  --sidebar-w: 248px;
+  --sidebar-w: 300px;
+  --type-body: 16.5px;
+  --type-small: 14.5px;
+  --type-label: 16px;
+  --type-card: 20px;
 }

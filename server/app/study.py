@@ -17,6 +17,7 @@ from sqlalchemy import delete as sa_delete, func, select
 from sqlalchemy.orm import Session
 
 from . import models as m
+from . import access
 from . import storage
 from .db import SessionLocal, get_db
 
@@ -45,7 +46,23 @@ class TableIn(BaseModel):
 class ScheduleIn(BaseModel):
     title: str
     startAt: str          # ISO, giờ UTC (giao diện đổi từ giờ máy)
+    endAt: str | None = None  # giờ kết thúc (UTC); trống = bắt đầu + 60 phút
     usernames: list[str] = []
+    openAll: bool = False     # True = mọi người đều thấy và tự tham gia được
+    secretary: str | None = None  # tên đăng nhập thư ký; trống = chủ phòng kiêm thư ký
+
+
+class SecretaryIn(BaseModel):
+    userId: str | None = None
+
+
+# Quy tắc đặt lịch phòng học (phút / giờ / ngày)
+MIN_LEAD_MIN = 30     # giờ bắt đầu cách hiện tại ít nhất 30 phút
+MIN_LEN_MIN = 30      # mỗi buổi dài ít nhất 30 phút
+MAX_LEN_H = 8         # và dài nhất 8 giờ
+DEFAULT_LEN_MIN = 60  # lịch cũ chưa có giờ kết thúc thì coi như dài 60 phút
+OPEN_EARLY_MIN = 15   # chủ phòng mở bàn được từ 15 phút trước giờ bắt đầu
+KEEP_DAYS = 7         # buổi đã kết thúc vẫn hiện 7 ngày để thư ký tải bản tổng hợp
 
 
 class InviteUserIn(BaseModel):
@@ -257,7 +274,7 @@ def remind_due(db: Session):
     soon = iso(utcnow() + timedelta(minutes=10))
     for sc in db.scalars(select(m.StudySchedule).where(m.StudySchedule.reminded.is_(False), m.StudySchedule.start_at <= soon, m.StudySchedule.start_at >= iso(utcnow() - timedelta(hours=3)))).all():
         sc.reminded = True
-        for uid in [sc.owner_id, *(sc.invitees or [])]:
+        for uid in {sc.owner_id, *(sc.invitees or []), *(sc.participants or [])}:
             u = db.get(m.User, uid)
             if u: notify(db, u, f"Sắp đến giờ học nhóm «{sc.title}» lúc {vn_time(sc.start_at)}", "/hoc-chung")
     db.commit()
@@ -386,8 +403,8 @@ def build_router(current_user, resolve_user) -> APIRouter:
         name = " ".join(body.name.split())
         if len(name) < 2: raise HTTPException(400, "Hãy đặt tên cho bàn")
         c = db.get(m.Course, body.courseId) if body.courseId else None
-        # Chỉ gắn được khóa đã xuất bản hoặc khóa của chính mình (tránh lộ tên khóa chưa công bố của giảng viên khác)
-        if body.courseId and (not c or (c.status != "da-xuat-ban" and c.instructor_id != user.id)): raise HTTPException(400, "Không tìm thấy khóa học")
+        # Chỉ gắn được khóa mình được xem (đã xuất bản và được cấp quyền) hoặc khóa của chính mình
+        if body.courseId and not access.can_view(db, user, c): raise HTTPException(400, "Không tìm thấy khóa học")
         pw = clean_pw(body.password)
         leave_all(db, user)
         t = m.StudyTable(id="b" + uuid.uuid4().hex[:8], name=name[:60], course_id=body.courseId or None, owner_id=user.id, created_at=iso(utcnow()), capacity=6,
@@ -595,6 +612,45 @@ def build_router(current_user, resolve_user) -> APIRouter:
         return storage.serve(msg.att_path, media_type=mt, filename=msg.att_name, inline=msg.att_kind in ("image", "video"), request=request)
 
     # Trình chiếu từ tệp: PDF đổi thành ảnh từng trang, PowerPoint lấy chữ và ảnh lớn nhất mỗi slide.
+    # ---- AI gợi ý đề cho bàn học (2026-11-29): từ khóa học gắn với bàn và/hoặc tệp giảng viên tải lên (tối đa 10 MB) ----
+    def quiz_teacher(db: Session, tid: str, user: m.User) -> m.StudyTable:
+        t = member_table(db, tid, user)
+        if user.role != "giang-vien": raise HTTPException(403, "Chỉ giảng viên mới ra đề")
+        return t
+
+    def quiz_lessons(db: Session, t: m.StudyTable, user: m.User) -> tuple[m.Course | None, list[tuple[m.Lesson, dict]]]:
+        """Các buổi giảng viên được dùng làm nguồn: chủ khóa học dùng cả bản nháp, giảng viên khác chỉ dùng bản đã đăng và chỉ khi được cấp quyền xem khóa."""
+        c = db.get(m.Course, t.course_id) if t.course_id else None
+        if not c or not access.can_view(db, user, c): return None, []
+        out = []
+        for l in c.lessons:
+            if c.instructor_id == user.id and l.segments: out.append((l, dict(title=l.title, segments=l.segments, quiz=l.quiz or [])))
+            elif l.live: out.append((l, dict(title=l.live.get("title") or l.title, segments=l.live.get("segments") or [], quiz=l.live.get("quiz") or [])))
+        return c, out
+
+    @r.get("/tables/{tid}/quiz-sources")
+    def quiz_sources(tid: str, user: m.User = Depends(any_member), db: Session = Depends(get_db)):
+        t = quiz_teacher(db, tid, user)
+        c, lessons = quiz_lessons(db, t, user)
+        return dict(course=dict(id=c.id, code=c.code, title=c.title) if c else None,
+                    lessons=[dict(id=l.id, week=l.week, title=v["title"]) for l, v in lessons])
+
+    @r.post("/tables/{tid}/quiz-ai")
+    def quiz_ai(tid: str, count: int = Form(5), lessonId: str = Form(""), useCourse: bool = Form(True), file: UploadFile | None = File(None),
+                user: m.User = Depends(any_member), db: Session = Depends(get_db)):
+        """Trả đề nháp dạng {questions:[{q, options, correct}]} để giảng viên xem, sửa rồi mới đăng. Không lưu tệp, không đăng tự động."""
+        from . import ai_text
+        t = quiz_teacher(db, tid, user)
+        c, lessons = quiz_lessons(db, t, user) if useCourse else (None, [])
+        if lessonId:
+            lessons = [x for x in lessons if x[0].id == lessonId]
+            if not lessons: raise HTTPException(404, "Không tìm thấy buổi học này trong khóa của bàn")
+        doc_text = ai_text.quiz_file_text(file) if file is not None and file.filename else ""
+        items = ai_text.generate_quiz(user.id, count, title=(c.title if c else t.name), outcomes=(c.outcomes if c else []),
+                                      lessons=[dict(title=f"Tuần {l.week}: {v['title']}", slides=v["segments"]) for l, v in lessons],
+                                      existing=[q for _, v in lessons for q in v["quiz"]], doc_text=doc_text)
+        return dict(questions=[dict(q=x["question"], options=x["options"], correct=x["answer"]) for x in items])
+
     @r.post("/tables/{tid}/deck-file")
     def deck_from_file(tid: str, file: UploadFile = File(...), user: m.User = Depends(any_member), db: Session = Depends(get_db)):
         """Biến tệp PowerPoint (.pptx) hoặc PDF trên máy thành bộ slide để trình chiếu. PDF: mỗi trang thành một ảnh. PPTX: chữ của slide kèm ảnh lớn nhất trong slide."""
@@ -759,57 +815,210 @@ def build_router(current_user, resolve_user) -> APIRouter:
         if missing: raise HTTPException(400, "Không tìm thấy tên đăng nhập: " + ", ".join(missing))
         return out
 
+    # ---------- ĐẶT LỊCH PHÒNG HỌC (cập nhật 2026-11-27) ----------
+    # Quy tắc: bắt đầu cách hiện tại ít nhất 30 phút; kết thúc sau bắt đầu; dài 30 phút đến 8 giờ;
+    # một người không được ở hai phòng trùng giờ; có chủ phòng và thư ký;
+    # tài liệu "trước buổi" do chủ phòng/thư ký tải lên trước giờ bắt đầu; bản "tổng hợp" chỉ thư ký tải sau giờ kết thúc.
+    def sc_end(sc: m.StudySchedule) -> str:
+        return sc.end_at or iso(parse(sc.start_at) + timedelta(minutes=DEFAULT_LEN_MIN))
+
+    def sc_people(sc: m.StudySchedule) -> list[str]:
+        """Chủ phòng + những người đã nhận tham gia (người bị coi là bận trong khung giờ này)."""
+        return [sc.owner_id, *[u for u in (sc.participants or []) if u != sc.owner_id]]
+
+    def sc_secretary(sc: m.StudySchedule) -> str:
+        return sc.secretary_id or sc.owner_id
+
+    def can_see(sc: m.StudySchedule, uid: str) -> bool:
+        return sc.open_all or uid in sc_people(sc) or uid in (sc.invitees or [])
+
+    def clash(db: Session, uid: str, start: str, end: str, skip: str | None = None) -> m.StudySchedule | None:
+        """Tìm phòng khác mà người này đang ở và trùng giờ (giao nhau thật sự, nối tiếp nhau thì không tính)."""
+        rows = db.scalars(select(m.StudySchedule).where(m.StudySchedule.start_at < end, m.StudySchedule.start_at >= iso(parse(start) - timedelta(hours=MAX_LEN_H)))).all()
+        for sc in rows:
+            if sc.id != skip and uid in sc_people(sc) and sc_end(sc) > start: return sc
+        return None
+
+    def clash_msg(sc: m.StudySchedule, prefix: str) -> str:
+        return f"{prefix} đã tham gia phòng «{sc.title}» ({vn_time(sc.start_at)} – {parse(sc_end(sc)).astimezone(VN).strftime('%H:%M')}) trùng giờ với buổi này"
+
+    def to_utc(raw: str) -> datetime:
+        try:
+            d = datetime.fromisoformat((raw or "").replace("Z", "+00:00"))
+            return (d if d.tzinfo else d.replace(tzinfo=timezone.utc)).astimezone(timezone.utc).replace(second=0, microsecond=0)
+        except ValueError: raise HTTPException(400, "Thời gian không hợp lệ")
+
+    def phase(sc: m.StudySchedule) -> str:
+        now = iso(utcnow())
+        return "sap-dien-ra" if now < sc.start_at else ("dang-dien-ra" if now < sc_end(sc) else "da-ket-thuc")
+
+    def ser_file(db: Session, f: m.StudyScheduleFile) -> dict:
+        u = db.get(m.User, f.uploader_id)
+        return dict(id=f.id, kind=f.kind, name=f.name, size=f.size, at=f.at, uploader=who(u) if u else "")
+
     def ser_schedule(db: Session, sc: m.StudySchedule, me: m.User) -> dict:
         owner = db.get(m.User, sc.owner_id)
         mine = sc.owner_id == me.id
         tid = sc.table_id if sc.table_id and db.get(m.StudyTable, sc.table_id) else None
-        names = [who(u) for uid in (sc.invitees or []) if (u := db.get(m.User, uid))]
-        return dict(id=sc.id, title=sc.title, startAt=sc.start_at, ownerName=who(owner) if owner else "", mine=mine, invitees=names, tableId=tid)
+        user_of = lambda uid: db.get(m.User, uid)
+        people = [dict(id=uid, name=who(u), username=u.username or "") for uid in sc_people(sc) if (u := user_of(uid))]
+        invited = [who(u) for uid in (sc.invitees or []) if uid not in sc_people(sc) and (u := user_of(uid))]
+        sec = user_of(sc_secretary(sc))
+        joined = me.id in sc_people(sc)
+        files = [ser_file(db, f) for f in db.scalars(select(m.StudyScheduleFile).where(m.StudyScheduleFile.schedule_id == sc.id).order_by(m.StudyScheduleFile.at)).all()] if (joined or me.id in (sc.invitees or [])) else []
+        st = phase(sc)
+        open_from = iso(parse(sc.start_at) - timedelta(minutes=OPEN_EARLY_MIN))
+        return dict(id=sc.id, title=sc.title, startAt=sc.start_at, endAt=sc_end(sc), ownerName=who(owner) if owner else "", mine=mine,
+                    invitees=invited, participants=people, openAll=bool(sc.open_all), secretaryId=sc_secretary(sc), secretaryName=who(sec) if sec else "",
+                    isSecretary=sc_secretary(sc) == me.id, joined=joined, invited=me.id in (sc.invitees or []), phase=st,
+                    canOpen=mine and st != "da-ket-thuc" and iso(utcnow()) >= open_from, openFrom=open_from, files=files, tableId=tid)
 
-    # ĐẶT LỊCH HỌC NHÓM: thời gian trong 90 ngày tới, mời tối đa 20 người bằng tên đăng nhập; người được mời nhận thông báo.
+    def get_sc(db: Session, sid: str) -> m.StudySchedule:
+        sc = db.get(m.StudySchedule, sid)
+        if not sc: raise HTTPException(404, "Lịch này không còn nữa")
+        return sc
+
     @r.post("/schedules")
     def create_schedule(body: ScheduleIn, user: m.User = Depends(any_member), db: Session = Depends(get_db)):
         title = " ".join(body.title.split())
         if len(title) < 2: raise HTTPException(400, "Hãy đặt tên cho buổi học nhóm")
-        try:
-            st = datetime.fromisoformat(body.startAt.replace("Z", "+00:00"))
-            st = (st if st.tzinfo else st.replace(tzinfo=timezone.utc)).astimezone(timezone.utc)
-        except ValueError: raise HTTPException(400, "Thời gian không hợp lệ")
-        if st < utcnow() - timedelta(minutes=5): raise HTTPException(400, "Hãy chọn thời gian ở tương lai")
-        if st > utcnow() + timedelta(days=90): raise HTTPException(400, "Chỉ đặt lịch trong vòng 90 ngày tới")
+        st = to_utc(body.startAt)
+        en = to_utc(body.endAt) if body.endAt else st + timedelta(minutes=DEFAULT_LEN_MIN)
+        now = utcnow()
+        # cho lệch 1 phút vì giờ máy người dùng và máy chủ có thể chênh nhau
+        if st < now + timedelta(minutes=MIN_LEAD_MIN - 1): raise HTTPException(400, f"Giờ bắt đầu phải cách hiện tại ít nhất {MIN_LEAD_MIN} phút (sớm nhất {(now + timedelta(minutes=MIN_LEAD_MIN)).astimezone(VN).strftime('%H:%M')})")
+        if en <= st: raise HTTPException(400, "Giờ kết thúc phải sau giờ bắt đầu")
+        if en - st < timedelta(minutes=MIN_LEN_MIN): raise HTTPException(400, f"Buổi học phải kéo dài ít nhất {MIN_LEN_MIN} phút")
+        if en - st > timedelta(hours=MAX_LEN_H): raise HTTPException(400, f"Một buổi dài tối đa {MAX_LEN_H} giờ")
+        if st > now + timedelta(days=90): raise HTTPException(400, "Chỉ đặt lịch trong vòng 90 ngày tới")
         if len(body.usernames) > 20: raise HTTPException(400, "Mời tối đa 20 người một buổi")
-        if db.scalar(select(func.count()).select_from(m.StudySchedule).where(m.StudySchedule.owner_id == user.id, m.StudySchedule.start_at >= iso(utcnow()))) >= 20:
+        if db.scalar(select(func.count()).select_from(m.StudySchedule).where(m.StudySchedule.owner_id == user.id, m.StudySchedule.start_at >= iso(now))) >= 20:
             raise HTTPException(400, "Bạn đang có quá nhiều lịch sắp tới, hãy xóa bớt")
+        if (c := clash(db, user.id, iso(st), iso(en))): raise HTTPException(409, clash_msg(c, "Bạn"))
         guests = [u for u in find_users(db, body.usernames) if u.id != user.id]
-        sc = m.StudySchedule(id="l" + uuid.uuid4().hex[:8], owner_id=user.id, title=title[:60], start_at=iso(st), invitees=[u.id for u in guests], created_at=iso(utcnow()))
+        sec_id, parts = None, []
+        if (body.secretary or "").strip():
+            (sec,) = find_users(db, [body.secretary])
+            if sec.id != user.id:
+                if (c := clash(db, sec.id, iso(st), iso(en))): raise HTTPException(409, clash_msg(c, f"Thư ký {who(sec)}"))
+                sec_id, parts = sec.id, [sec.id]  # thư ký được tính là đã tham gia
+                if all(g.id != sec.id for g in guests): guests.append(sec)
+        sc = m.StudySchedule(id="l" + uuid.uuid4().hex[:8], owner_id=user.id, title=title[:60], start_at=iso(st), end_at=iso(en), invitees=[u.id for u in guests],
+                             participants=parts, secretary_id=sec_id, open_all=bool(body.openAll), created_at=iso(now))
         db.add(sc)
-        for u in guests: notify(db, u, f"{who(user)} mời bạn học nhóm «{sc.title}» lúc {vn_time(sc.start_at)}", "/hoc-chung")
+        when = f"{vn_time(sc.start_at)} – {en.astimezone(VN).strftime('%H:%M')}"
+        for u in guests:
+            notify(db, u, f"{who(user)} {'chọn bạn làm thư ký cho' if u.id == sec_id else 'mời bạn vào'} phòng học «{sc.title}» lúc {when}" + ("" if u.id == sec_id else ". Bấm «Tham gia» để giữ chỗ"), "/hoc-chung")
         db.commit()
         return ser_schedule(db, sc, user)
 
     @r.get("/schedules")
     def list_schedules(user: m.User = Depends(any_member), db: Session = Depends(get_db)):
         remind_due(db)
-        since = iso(utcnow() - timedelta(hours=3))
-        rows = db.scalars(select(m.StudySchedule).where(m.StudySchedule.start_at >= since).order_by(m.StudySchedule.start_at)).all()
-        return [ser_schedule(db, sc, user) for sc in rows if sc.owner_id == user.id or user.id in (sc.invitees or [])]
+        since = iso(utcnow() - timedelta(days=KEEP_DAYS))  # giữ buổi đã xong 7 ngày để thư ký kịp tải bản tổng hợp
+        rows = db.scalars(select(m.StudySchedule).where(m.StudySchedule.start_at >= iso(parse(since) - timedelta(hours=MAX_LEN_H))).order_by(m.StudySchedule.start_at)).all()
+        return [ser_schedule(db, sc, user) for sc in rows if sc_end(sc) >= since and can_see(sc, user.id)]
+
+    @r.post("/schedules/{sid}/join")
+    def join_schedule(sid: str, user: m.User = Depends(any_member), db: Session = Depends(get_db)):
+        """Nhận tham gia một phòng đã đặt lịch: phải được mời (hoặc phòng mở cho mọi người) và không trùng giờ với phòng khác."""
+        sc = get_sc(db, sid)
+        if user.id in sc_people(sc): return ser_schedule(db, sc, user)
+        if not (sc.open_all or user.id in (sc.invitees or [])): raise HTTPException(403, "Phòng này chỉ dành cho người được mời")
+        if phase(sc) == "da-ket-thuc": raise HTTPException(400, "Buổi này đã kết thúc")
+        if len(sc_people(sc)) >= 21: raise HTTPException(400, "Phòng đã đủ người")
+        if (c := clash(db, user.id, sc.start_at, sc_end(sc), skip=sc.id)): raise HTTPException(409, clash_msg(c, "Bạn"))
+        sc.participants = [*(sc.participants or []), user.id]
+        if (o := db.get(m.User, sc.owner_id)): notify(db, o, f"{who(user)} đã nhận tham gia phòng «{sc.title}»", "/hoc-chung")
+        db.commit()
+        return ser_schedule(db, sc, user)
+
+    @r.post("/schedules/{sid}/leave")
+    def leave_schedule(sid: str, user: m.User = Depends(any_member), db: Session = Depends(get_db)):
+        sc = get_sc(db, sid)
+        if user.id == sc.owner_id: raise HTTPException(400, "Chủ phòng không rời được, hãy xóa lịch nếu muốn hủy")
+        sc.participants = [u for u in (sc.participants or []) if u != user.id]
+        if sc.secretary_id == user.id: sc.secretary_id = None  # thư ký rời thì chủ phòng kiêm thư ký
+        if (o := db.get(m.User, sc.owner_id)): notify(db, o, f"{who(user)} đã rời phòng «{sc.title}»", "/hoc-chung")
+        db.commit()
+        return ser_schedule(db, sc, user)
+
+    @r.post("/schedules/{sid}/secretary")
+    def set_secretary(sid: str, body: SecretaryIn, user: m.User = Depends(any_member), db: Session = Depends(get_db)):
+        """Chủ phòng chọn thư ký trong số người đã tham gia (để trống = chủ phòng kiêm thư ký)."""
+        sc = get_sc(db, sid)
+        if sc.owner_id != user.id: raise HTTPException(403, "Chỉ chủ phòng mới chọn thư ký")
+        uid = body.userId or None
+        if uid and uid not in sc_people(sc): raise HTTPException(400, "Thư ký phải là người đã tham gia phòng")
+        sc.secretary_id = None if uid == sc.owner_id else uid
+        if uid and uid != sc.owner_id and (u := db.get(m.User, uid)): notify(db, u, f"Bạn được chọn làm thư ký phòng «{sc.title}»", "/hoc-chung")
+        db.commit()
+        return ser_schedule(db, sc, user)
+
+    @r.post("/schedules/{sid}/files")
+    def upload_schedule_file(sid: str, file: UploadFile = File(...), kind: str = Form("truoc"), user: m.User = Depends(any_member), db: Session = Depends(get_db)):
+        sc = get_sc(db, sid)
+        now = iso(utcnow())
+        if kind == "truoc":
+            if user.id not in (sc.owner_id, sc_secretary(sc)): raise HTTPException(403, "Chỉ chủ phòng hoặc thư ký mới tải tài liệu trước buổi")
+            if now >= sc.start_at: raise HTTPException(400, "Đã đến giờ học, không tải thêm tài liệu trước buổi được nữa")
+        elif kind == "tong-hop":
+            if user.id != sc_secretary(sc): raise HTTPException(403, "Chỉ thư ký mới tải bản tổng hợp")
+            if now < sc_end(sc): raise HTTPException(400, "Bản tổng hợp chỉ tải lên sau khi buổi học kết thúc")
+        else: raise HTTPException(400, "Loại tệp không hợp lệ")
+        ext = Path(file.filename or "").suffix.lower().lstrip(".")
+        if CHAT_TYPES.get(ext) not in ("file", "image"): raise HTTPException(400, "Chỉ nhận tệp pdf, Word, PowerPoint, Excel, txt, csv, zip hoặc ảnh")
+        f = file.file; f.seek(0, 2); size = f.tell(); f.seek(0)
+        if size == 0: raise HTTPException(400, "Tệp trống")
+        if size > CHAT_MAX_MB * 1024 * 1024: raise HTTPException(413, f"Tệp quá lớn (tối đa {CHAT_MAX_MB} MB)")
+        if db.scalar(select(func.count()).select_from(m.StudyScheduleFile).where(m.StudyScheduleFile.schedule_id == sid)) >= 20: raise HTTPException(400, "Mỗi phòng tối đa 20 tệp")
+        fid = "f" + uuid.uuid4().hex[:10]
+        path = storage.save(f, f"lich-{sid}-{fid}.{ext}")
+        db.add(m.StudyScheduleFile(id=fid, schedule_id=sid, kind=kind, name=(file.filename or f"tep.{ext}")[:120], path=path, size=size, uploader_id=user.id, at=now))
+        if kind == "tong-hop":
+            for uid in sc_people(sc):
+                if uid != user.id and (u := db.get(m.User, uid)): notify(db, u, f"Thư ký đã tải bản tổng hợp phòng «{sc.title}»", "/hoc-chung")
+        db.commit()
+        return ser_schedule(db, sc, user)
+
+    @r.get("/schedule-files/{fid}")
+    def schedule_file(fid: str, request: Request, user: m.User = Depends(any_member), db: Session = Depends(get_db)):
+        f = db.get(m.StudyScheduleFile, fid)
+        sc = db.get(m.StudySchedule, f.schedule_id) if f else None
+        if not f or not sc: raise HTTPException(404, "Không tìm thấy tệp")
+        if not (user.id in sc_people(sc) or user.id in (sc.invitees or [])): raise HTTPException(403, "Chỉ thành viên phòng mới mở được tệp")
+        import mimetypes
+        return storage.serve(f.path, media_type=mimetypes.guess_type(f.name)[0] or "application/octet-stream", filename=f.name, request=request)
+
+    @r.delete("/schedule-files/{fid}")
+    def delete_schedule_file(fid: str, user: m.User = Depends(any_member), db: Session = Depends(get_db)):
+        f = db.get(m.StudyScheduleFile, fid)
+        if not f: return {"ok": True}
+        sc = db.get(m.StudySchedule, f.schedule_id)
+        if user.id not in (f.uploader_id, sc.owner_id if sc else None): raise HTTPException(403, "Chỉ người tải lên hoặc chủ phòng mới xóa được")
+        storage.delete(f.path); db.delete(f); db.commit()
+        return {"ok": True}
 
     @r.delete("/schedules/{sid}")
     def delete_schedule(sid: str, user: m.User = Depends(any_member), db: Session = Depends(get_db)):
         sc = db.get(m.StudySchedule, sid)
         if not sc: return {"ok": True}
-        if sc.owner_id != user.id: raise HTTPException(403, "Chỉ người đặt lịch mới xóa được")
-        for uid in sc.invitees or []:
-            if u := db.get(m.User, uid): notify(db, u, f"{who(user)} đã hủy buổi học nhóm «{sc.title}»", "/hoc-chung")
+        if sc.owner_id != user.id: raise HTTPException(403, "Chỉ chủ phòng mới xóa được")
+        if phase(sc) == "sap-dien-ra":
+            for uid in {*(sc.invitees or []), *(sc.participants or [])}:
+                if u := db.get(m.User, uid): notify(db, u, f"{who(user)} đã hủy buổi học nhóm «{sc.title}»", "/hoc-chung")
+        for f in db.scalars(select(m.StudyScheduleFile).where(m.StudyScheduleFile.schedule_id == sid)).all():
+            storage.delete(f.path); db.delete(f)
         db.delete(sc); db.commit()
         return {"ok": True}
 
     @r.post("/schedules/{sid}/open")
     def open_schedule(sid: str, user: m.User = Depends(any_member), db: Session = Depends(get_db)):
-        """Người đặt lịch mở bàn cho buổi học và báo cho những người được mời."""
-        sc = db.get(m.StudySchedule, sid)
-        if not sc: raise HTTPException(404, "Lịch này không còn nữa")
-        if sc.owner_id != user.id: raise HTTPException(403, "Chỉ người đặt lịch mới mở bàn được")
+        """Chủ phòng mở bàn cho buổi học (sớm nhất 15 phút trước giờ bắt đầu) và báo cho người tham gia, người được mời."""
+        sc = get_sc(db, sid)
+        if sc.owner_id != user.id: raise HTTPException(403, "Chỉ chủ phòng mới mở bàn được")
+        if phase(sc) == "da-ket-thuc": raise HTTPException(400, "Buổi này đã kết thúc")
+        if iso(utcnow()) < iso(parse(sc.start_at) - timedelta(minutes=OPEN_EARLY_MIN)): raise HTTPException(400, f"Chỉ mở bàn được từ {OPEN_EARLY_MIN} phút trước giờ bắt đầu")
         t = db.get(m.StudyTable, sc.table_id) if sc.table_id else None
         if not t:
             leave_all(db, user)
@@ -817,7 +1026,7 @@ def build_router(current_user, resolve_user) -> APIRouter:
             db.add(t); db.flush()
             seat(db, t, user)
             sc.table_id = t.id
-            for uid in sc.invitees or []:
+            for uid in {*(sc.invitees or []), *(sc.participants or [])}:
                 if u := db.get(m.User, uid): notify(db, u, f"Bàn «{sc.title}» đã mở, bấm để vào ngay", f"/hoc-chung?moi={t.id}")
             db.commit()
         return serialize(db, t, user)

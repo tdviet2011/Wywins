@@ -3,7 +3,7 @@
  * chọn slide để trình chiếu, chat, ra đề kiểm tra.
  */
 import { Component, lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react';
-import { ChevronLeft, ChevronRight, ClipboardList, Menu as MenuIcon, Box, Circle, Eraser, Eye, EyeOff, Hand, Maximize2, Minimize2, Mic, MicOff, MonitorUp, Ruler, Presentation, Smile, Video, VideoOff } from 'lucide-react';
+import { ChevronLeft, ChevronRight, ClipboardList, Menu as MenuIcon, Box, Circle, Eraser, Expand, Eye, EyeOff, GraduationCap, Hand, Maximize2, Minimize2, Mic, MicOff, MonitorUp, PersonStanding, Ruler, Presentation, Smile, Video, VideoOff } from 'lucide-react';
 import { useTableCall } from '@/lib/useTableCall';
 import { useSpeaking } from '@/lib/useSpeaking';
 import { initial } from '@/components/StudyTables';
@@ -44,6 +44,16 @@ class Safe3D extends Component<{ children: ReactNode }, { bad: boolean }> {
   static getDerivedStateFromError() { return { bad: true }; }
   render() { return this.state.bad ? <div className="class3d-load">Không dựng được lớp 3D, hãy bấm "Bàn tròn" để dùng giao diện 2D.</div> : this.props.children; }
 }
+/** Các góc nhìn của lớp 3D, theo thứ tự phím tắt 1–5. */
+type View3D = 'fp' | 'tp' | 'all' | 'board' | 'lecturer';
+const VIEWS: { id: View3D; key: string; label: string; title: string; Icon: typeof Eye }[] = [
+  { id: 'fp', key: '1', label: 'Của tôi', title: 'Nhìn bằng mắt nhân vật của bạn', Icon: Eye },
+  { id: 'tp', key: '2', label: 'Sau lưng', title: 'Camera ở sau lưng nhân vật của bạn', Icon: PersonStanding },
+  { id: 'all', key: '3', label: 'Toàn cảnh', title: 'Nhìn toàn bộ lớp học từ trên cao', Icon: Expand },
+  { id: 'board', key: '4', label: 'Cận bảng', title: 'Đưa camera lại gần bảng để đọc rõ nội dung bài giảng', Icon: Presentation },
+  { id: 'lecturer', key: '5', label: 'Góc giảng viên', title: 'Nhìn từ bục giảng xuống lớp học', Icon: GraduationCap },
+];
+
 export function LiveTable({ t, me, menu }: { t: StudyTable; me: string; menu?: ReactNode }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -74,9 +84,20 @@ export function LiveTable({ t, me, menu }: { t: StudyTable; me: string; menu?: R
   };
   const doHit = () => { window.clearTimeout(waveT.current); sendG('hit'); waveT.current = window.setTimeout(() => sendG('none'), 1800); };
   const doRaise = () => { window.clearTimeout(waveT.current); sendG(gesture === 'raise' ? 'none' : 'raise'); };
-  const [view, setView] = useState<'fp' | 'tp' | 'all'>(() => { const v = pref('lt-view3', ''); return v === 'fp' || v === 'tp' || v === 'all' ? v : pref('lt-fp', '1') === '1' ? 'fp' : 'all'; });
+  const [view, setView] = useState<View3D>(() => { const v = pref('lt-view3', ''); return VIEWS.some((x) => x.id === v) ? (v as View3D) : pref('lt-fp', '1') === '1' ? 'fp' : 'all'; });
   const fp = view === 'fp';
-  const nextView = () => { const n = view === 'fp' ? 'tp' : view === 'tp' ? 'all' : 'fp'; setView(n); setPref('lt-view3', n); };
+  const pickView = (v: View3D) => { setView(v); setPref('lt-view3', v); };
+  // phím 1–5 đổi nhanh góc nhìn (không bắt phím khi đang gõ chữ)
+  useEffect(() => {
+    if (!view3d) return;
+    const k = (e: KeyboardEvent) => {
+      if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
+      const a = document.activeElement as HTMLElement | null;
+      if (a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA' || a.tagName === 'SELECT' || a.isContentEditable)) return;
+      const v = VIEWS.find((x) => x.key === e.key); if (v) { pickView(v.id); }
+    };
+    window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k);
+  }, [view3d]);
   const [showNames, setShowNames] = useState(() => pref('lt-names', '1') === '1');
   const [showAv, setShowAv] = useState(() => pref('lt-avatars', '1') === '1');
   const [avSize, setAvSize] = useState(() => Number(pref('lt-avsize', '1')) || 1);
@@ -109,7 +130,7 @@ export function LiveTable({ t, me, menu }: { t: StudyTable; me: string; menu?: R
 
   return (
     <div className={`livetable ${view3d ? 'view-3d' : ''}`}>
-      {composeOpen && <QuizComposer host={full ? wrap3d.current : null} onStart={(d) => { call.startQuiz(d); setComposeOpen(false); setQuizHidden(''); }} onCancel={() => setComposeOpen(false)} />}
+      {composeOpen && <QuizComposer host={full ? wrap3d.current : null} tableId={t.id} onStart={(d) => { call.startQuiz(d); setComposeOpen(false); setQuizHidden(''); }} onCancel={() => setComposeOpen(false)} />}
       {call.quiz && quizHidden !== quizKey && <QuizPlay quiz={call.quiz.state} recvAt={call.quiz.recvAt} isTeacher={meTeacher} host={full ? wrap3d.current : null} onAnswer={call.answerQuiz} onSubmit={call.submitQuiz} onClose={call.closeQuiz} onClear={() => { call.clearQuiz(); setQuizHidden(''); }} onHide={() => setQuizHidden(quizKey)} />}
       {call.quiz && quizHidden === quizKey && <div className="screen-share mine"><ClipboardList size={16} /><span>{call.quiz.state.kind === 'quick' ? 'Câu hỏi nhanh' : call.quiz.state.title} {call.quiz.state.status === 'open' ? 'đang diễn ra' : 'đã kết thúc'}.</span><button type="button" onClick={() => setQuizHidden('')}>{call.quiz.state.status === 'open' && !meTeacher ? 'Làm bài' : 'Mở lại'}</button></div>}
       {call.sharing && <div className="screen-share mine"><MonitorUp size={16} /><span>Bạn đang chia sẻ màn hình cho cả bàn. Mọi người thấy trên màn chiếu của lớp.</span><button type="button" onClick={call.stopShare}>Dừng chia sẻ</button></div>}
@@ -121,7 +142,7 @@ export function LiveTable({ t, me, menu }: { t: StudyTable; me: string; menu?: R
       {view3d ? (
         <div className={`class3d-wrap ${full ? 'full' : ''}`} ref={wrap3d}>
           <Safe3D><Suspense fallback={<div className="class3d-load">Đang dựng lớp học 3D…</div>}>
-            <Classroom3D tableName={t.name} present={call.present} showAvatars={showAv} avatarScale={avSize} firstPerson={fp} thirdPerson={view === 'tp'} key={sceneKey} onLost={() => setSceneKey((k) => k + 1)} myGesture={gesture} gestures={call.gestures} throwEvent={call.fx} posRef={call.pos} onMove={call.sendMove} seatMap={call.seatMap} onPickSeat={meTeacher ? undefined : call.pickSeat} screenStream={remoteShare?.screen ?? null} hideNames={!showNames} hideScreens capacity={t.capacity}
+            <Classroom3D tableName={t.name} present={call.present} showAvatars={showAv} avatarScale={avSize} firstPerson={fp} thirdPerson={view === 'tp'} camView={view === 'board' || view === 'lecturer' ? view : undefined} key={sceneKey} onLost={() => setSceneKey((k) => k + 1)} myGesture={gesture} gestures={call.gestures} throwEvent={call.fx} posRef={call.pos} onMove={call.sendMove} seatMap={call.seatMap} onPickSeat={meTeacher ? undefined : call.pickSeat} screenStream={remoteShare?.screen ?? null} hideNames={!showNames} hideScreens capacity={t.capacity}
               seats={t.members.map((m) => { const peer = !m.me ? peerMap[m.userId] : undefined; return { userId: m.userId, name: m.name, role: m.role, me: m.me, online: m.online, mic: m.me ? call.micOn : !!peer?.mic, cam: m.me ? call.camOn : !!peer?.cam, speaking: !!speaking[m.userId], stream: m.me ? call.localVideo : peer?.stream ?? null }; })} />
           </Suspense></Safe3D>
           <div className="cam-corner">
@@ -151,7 +172,12 @@ export function LiveTable({ t, me, menu }: { t: StudyTable; me: string; menu?: R
             <button type="button" onClick={doThrow} disabled={t.members.filter((m) => !m.me && m.online).length === 0} title="Ném cục tẩy vào một bạn trong lớp (cả bàn cùng thấy)"><Eraser size={15} />Ném tẩy</button>
             <button type="button" onClick={toggleFull} title={full ? 'Thu nhỏ' : 'Phóng to toàn màn hình'}>{full ? <Minimize2 size={15} /> : <Maximize2 size={15} />}{full ? 'Thu nhỏ' : 'Phóng to'}</button>
           </div>
-          <div className="class3d-hint">{meTeacher ? 'W A S D để đi lại, E để ngồi/đứng dậy ở ghế sau bàn giảng · ' : ''}{fp || view === 'tp' ? 'Bấm vào khung 3D rồi di chuột để quay góc nhìn, G hoặc Esc để hiện con trỏ' : 'Kéo chuột để xoay, cuộn để phóng to' + (meTeacher ? '' : ' · Bấm số ghế để chuyển chỗ')}</div>
+          <div className="class3d-bottom">
+          <div className="class3d-views" role="toolbar" aria-label="Góc nhìn">
+            {VIEWS.map((v) => <button key={v.id} type="button" className={view === v.id ? 'on' : ''} aria-pressed={view === v.id} onClick={() => pickView(v.id)} title={`${v.title} (phím ${v.key})`}><v.Icon size={15} />{v.label}</button>)}
+          </div>
+          <div className="class3d-hint">{view === 'board' ? 'Cận bảng: cuộn để phóng to, kéo để dời, bấm đúp để về vừa khít' : view === 'lecturer' ? 'Góc giảng viên: kéo chuột để nhìn quanh lớp, cuộn để thu phóng' : <>{meTeacher ? 'W A S D để đi lại, E để ngồi/đứng dậy ở ghế sau bàn giảng · ' : ''}{fp || view === 'tp' ? 'Bấm vào khung 3D rồi di chuột để quay góc nhìn, G hoặc Esc để hiện con trỏ' : 'Kéo chuột để xoay, cuộn để phóng to' + (meTeacher ? '' : ' · Bấm số ghế để chuyển chỗ')}</>}{' · Phím 1–5 đổi góc nhìn'}</div>
+          </div>
         </div>
       ) : (
       <div className="round" style={{ width: 2 * R + 48, height: 2 * R + 64, ['--in' as string]: `${24 + chairSize / 2 + 10}px` }}>
@@ -194,7 +220,6 @@ export function LiveTable({ t, me, menu }: { t: StudyTable; me: string; menu?: R
           <button className="lt-mi" disabled={!call.connected || (!!call.present && call.present.presenterId !== me)} onClick={() => { setMenuOpen(false); fileRef.current?.click(); }} title="Chọn tệp PowerPoint (.pptx) hoặc PDF trên máy để chiếu lên màn chiếu của lớp"><Presentation size={16} />Trình chiếu từ file trên máy</button>
           <button className={`lt-mi ${call.sharing ? 'on' : ''}`} disabled={!call.connected || screenBusy} onClick={() => { setMenuOpen(false); if (call.sharing) call.stopShare(); else void call.startShare(); }} title={screenBusy ? 'Đang có người khác chia sẻ màn hình' : 'Chiếu màn hình hoặc cửa sổ (ví dụ bài PowerPoint đang mở) từ máy của bạn lên màn chiếu của lớp'}><MonitorUp size={16} />{call.sharing ? 'Dừng chia sẻ màn hình' : 'Chia sẻ màn hình từ máy'}</button>
           {hasGL() && <button className="lt-mi" onClick={() => { const v = !view3d; setView3d(v); setPref('lt-view', v ? '3d' : '2d'); }} title="Đổi giữa lớp học 3D và bàn tròn">{view3d ? <Circle size={16} /> : <Box size={16} />}{view3d ? 'Bàn tròn' : 'Lớp 3D'}</button>}
-          {view3d && <button className={`lt-mi ${view !== 'all' ? 'on' : ''}`} onClick={nextView} title="Đổi góc nhìn: của tôi, thứ ba (sau lưng nhân vật), toàn cảnh"><Eye size={16} />Góc nhìn: {fp ? 'của tôi' : view === 'tp' ? 'thứ ba' : 'toàn cảnh'}</button>}
           {view3d && <button className={`lt-mi ${showAv ? 'on' : ''}`} onClick={() => { setShowAv(!showAv); setPref('lt-avatars', showAv ? '0' : '1'); }} title="Bật hoặc tắt nhân vật chibi"><Smile size={16} />Nhân vật: {showAv ? 'bật' : 'tắt'}</button>}
           {view3d && showAv && <label className="lt-mi-range">Cỡ nhân vật<input className="avsize" type="range" min="0.6" max="1.5" step="0.1" value={avSize} title="Kích thước nhân vật" onChange={(e) => { setAvSize(Number(e.target.value)); setPref('lt-avsize', e.target.value); }} /></label>}
                 </div>

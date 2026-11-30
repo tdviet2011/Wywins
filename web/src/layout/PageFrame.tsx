@@ -2,7 +2,7 @@
 import { Fragment, useState, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useEffect } from 'react';
-import { Bell, LogOut, Menu, UserRound } from 'lucide-react';
+import { Bell, CalendarDays, LogOut, Menu, MessageCircle, UserRound } from 'lucide-react';
 import { useDrawer } from './drawer';
 import { api } from '@/services/api';
 import { useApp } from '@/services/store/AppStore';
@@ -17,6 +17,13 @@ export function PageFrame({ crumbs, children }: { crumbs: Crumb[]; children: Rea
   const [bell, setBell] = useState(false);
   // chuông tự cập nhật mỗi 30 giây để thấy lời mời mới
   useEffect(() => { const t = setInterval(() => { void refresh(); }, 30000); return () => clearInterval(t); }, [refresh]);
+  // số tin nhắn riêng chưa đọc (biểu tượng tin nhắn ở thanh trên), cập nhật mỗi 20 giây và khi có tin mới được đọc
+  const [dmUnread, setDmUnread] = useState(0);
+  useEffect(() => {
+    const load = () => api.dm.unread().then((r) => setDmUnread(r.count)).catch(() => undefined);
+    void load(); const t = setInterval(load, 20000); window.addEventListener('dm-read', load);
+    return () => { clearInterval(t); window.removeEventListener('dm-read', load); };
+  }, []);
   const readAll = async () => { await api.markRead(user!.role); await refresh(); };
   const nav = useNavigate();
   const drawer = useDrawer();
@@ -38,6 +45,10 @@ export function PageFrame({ crumbs, children }: { crumbs: Crumb[]; children: Rea
           ))}
         </nav>
         <div className="topbar-right">
+          {/* Lịch của tôi (pages/Calendar.tsx): biểu tượng lịch cạnh chuông thông báo */}
+          <Link className="icon-btn" to="/lich" title="Lịch của tôi" aria-label="Lịch của tôi"><CalendarDays size={18} /></Link>
+          {/* Tin nhắn riêng (pages/Messages.tsx), kèm số tin chưa đọc */}
+          <span className="bell-wrap"><Link className="icon-btn" to="/tin-nhan" title="Tin nhắn" aria-label={dmUnread > 0 ? `Tin nhắn, ${dmUnread} chưa đọc` : 'Tin nhắn'}><MessageCircle size={18} />{dmUnread > 0 && <span className="count">{dmUnread > 9 ? '9+' : dmUnread}</span>}</Link></span>
           <div className="bell-wrap">
             <button className="icon-btn" title="Thông báo" aria-label={unread > 0 ? `Thông báo, ${unread} chưa đọc` : 'Thông báo'} aria-expanded={bell} onClick={() => { setBell((b) => !b); setOpen(false); }}>
               <Bell size={18} />{unread > 0 && <span className="count">{unread > 9 ? '9+' : unread}</span>}

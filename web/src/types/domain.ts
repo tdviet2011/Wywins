@@ -12,6 +12,7 @@ export interface User {
   birthDate: string; // YYYY-MM-DD
   gender: string;
   email: string;
+  emailNotify: boolean; // nhận email nhắc lịch (giảng viên đặt lịch ở /lich-gui-mail)
   username: string;
   address: string;
   school: string;    // trường / cơ sở đào tạo
@@ -64,13 +65,27 @@ export interface QuizItem {
 }
 
 export interface Segment {
+  id?: string;
+  audio?: { id: string; durationSec: number; kind: 'recorded' | 'tts'; stale: boolean; levels?: string; cues?: SubtitleCue[] };
+  estimatedDuration?: number;
+  source?: string;
+  imageSource?: string;
+  imageRights?: string;
+  imageShare?: number;
+  avatar?: SlideAvatar;
   /** Một đoạn bài giảng ứng với 1 slide, dùng cho video và mốc thời gian. */
   start: number; // giây
   end: number;
   slideTitle: string;
   bullets: string[];
   transcript: string;
+  /** Bố cục slide (mặc định 'chu'); ảnh minh họa là link https hoặc ảnh nhỏ nhúng sẵn (data URL). */
+  layout?: SlideLayout;
+  image?: string;
 }
+export type SlideLayout = 'chu' | 'anh-phai' | 'anh-trai' | 'anh-tren' | 'anh-lon' | 'ly-thuyet' | 'so-sanh' | 'quy-trinh' | 'vi-du' | 'tong-ket';
+export interface SubtitleCue { start: number; end: number; text: string }
+export interface SlideAvatar { enabled: boolean; theme: 'chibi' | 'giang-duong'; corner: 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right'; size: 'nho' | 'vua' | 'lon' }
 
 export type LessonState = 'chua-tao' | 'ban-nhap' | 'da-duyet' | 'co-video' | 'da-dang';
 
@@ -87,6 +102,9 @@ export interface Lesson {
   avatarId?: string | null;
   hasAudio?: boolean;
   isLive?: boolean;      // học viên đang xem bản đã đăng của buổi này (có thể khác bản đang sửa)
+  revision?: string | null;
+  mediaPending?: boolean;
+  publishedVideo?: boolean;
   segments: Segment[];
   quiz: QuizItem[];
 }
@@ -105,7 +123,23 @@ export interface Course {
   lessons: Lesson[];
   updatedAt: string;
   learners: number;
+  /** Ai được xem (chỉ giảng viên chủ khóa nhận): '' = chưa chọn, phải chọn trước khi xuất bản. */
+  accessMode?: AccessMode | '';
+  accessClasses?: string[];
 }
+
+/** Phân quyền xem bài giảng (server/app/access.py). */
+export type AccessMode = 'cong-khai' | 'theo-lop';
+export interface ClassRow { email: string; classCode: string }
+export interface ClassSummary { code: string; count: number }
+export interface ClassMember extends ClassRow { name: string | null; registered: boolean; addedAt: string }
+export interface ClassCheck {
+  valid: (ClassRow & { line: number; name: string | null; registered: boolean; exists: boolean })[];
+  invalid: (ClassRow & { line: number; reason: string })[];
+  duplicates: number;
+}
+export interface AccessPerson { email: string; name: string | null; registered: boolean; classes: string[]; added: boolean; blocked: boolean; canView: boolean }
+export interface CourseAccessInfo { mode: AccessMode | ''; classes: string[]; available: ClassSummary[]; people: AccessPerson[] }
 
 export type QuestionStatus = 'chua-tra-loi' | 'da-tra-loi';
 

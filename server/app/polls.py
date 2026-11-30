@@ -16,6 +16,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Mapped, Session, mapped_column
 
 from . import models as m
+from . import access
 from .db import Base, get_db
 
 # Mẫu mặc định và giới hạn nhập liệu
@@ -173,10 +174,10 @@ def build_router(current_user, teacher, own_course, own_lesson, notify) -> APIRo
         if not p or not c or c.instructor_id != user.id: raise HTTPException(404, "Không tìm thấy thăm dò")
         return p
 
-    def visible_to_learner(db: Session, p: Poll) -> bool:
-        """Học viên chỉ thấy thăm dò đã mở/đóng ở buổi đang hiện cho học viên của khóa đã xuất bản."""
+    def visible_to_learner(db: Session, p: Poll, user: m.User) -> bool:
+        """Học viên chỉ thấy thăm dò đã mở/đóng ở buổi đang hiện cho học viên của khóa đã xuất bản, và khi được cấp quyền xem khóa."""
         c, l = db.get(m.Course, p.course_id), db.get(m.Lesson, p.lesson_id)
-        return bool(c and l and c.status == "da-xuat-ban" and l.course_id == c.id and l.live is not None and p.status in ("mo", "dong"))
+        return bool(c and l and c.status == "da-xuat-ban" and l.course_id == c.id and l.live is not None and p.status in ("mo", "dong") and access.can_view(db, user, c))
 
     @r.get("/template")
     def template(user: m.User = Depends(teacher)):
@@ -192,13 +193,13 @@ def build_router(current_user, teacher, own_course, own_lesson, notify) -> APIRo
             q = q.where(Poll.course_id.in_(select(m.Course.id).where(m.Course.instructor_id == user.id)))
             return [s_teacher(db, p) for p in db.scalars(q)]
         if not lessonId: raise HTTPException(400, "Thiếu buổi học")
-        return [s_learner(db, p, user) for p in db.scalars(q) if visible_to_learner(db, p)]
+        return [s_learner(db, p, user) for p in db.scalars(q) if visible_to_learner(db, p, user)]
 
     @r.get("/{pid}")
     def get_poll(pid: str, user: m.User = Depends(current_user), db: Session = Depends(get_db)):
         if user.role == "giang-vien": return s_teacher(db, own_poll(db, pid, user))
         p = db.get(Poll, pid)
-        if not p or not visible_to_learner(db, p): raise HTTPException(404, "Không tìm thấy thăm dò")
+        if not p or not visible_to_learner(db, p, user): raise HTTPException(404, "Không tìm thấy thăm dò")
         return s_learner(db, p, user)
 
     # TẠO: giảng viên chủ khóa tạo thăm dò ở trạng thái nháp (chưa gửi cho học viên).
@@ -233,8 +234,8 @@ def build_router(current_user, teacher, own_course, own_lesson, notify) -> APIRo
         p.status, p.closed_at = "mo", None
         if first:
             p.opened_at = now()
-            # Chưa có bảng ghi danh: khóa đã xuất bản thì mọi học viên đều xem được, nên gửi cho từng tài khoản học viên.
-            for u in db.scalars(select(m.User).where(m.User.role == "hoc-vien")):
+            # Chỉ gửi cho học viên đang được xem khóa (access.py).
+            for u in db.scalars(select(m.User).where(m.User.id.in_(access.viewer_ids(db, c)))):
                 notify(db, u, f"Thăm dò nhanh ở Buổi {l.week} – {c.code}: {p.question}", f"/hoc/{c.id}/{l.id}?tab=tham-do")
         db.commit()
         return s_teacher(db, p)
@@ -259,7 +260,7 @@ def build_router(current_user, teacher, own_course, own_lesson, notify) -> APIRo
     def vote(pid: str, body: VoteIn, user: m.User = Depends(current_user), db: Session = Depends(get_db)):
         if user.role != "hoc-vien": raise HTTPException(403, "Chỉ học viên mới bỏ phiếu được")
         p = db.get(Poll, pid)
-        if not p or not visible_to_learner(db, p): raise HTTPException(404, "Không tìm thấy thăm dò")
+        if not p or not visible_to_learner(db, p, user): raise HTTPException(404, "Không tìm thấy thăm dò")
         if p.status != "mo": raise HTTPException(400, "Thăm dò đã đóng, không nhận phiếu nữa")
         if not 0 <= body.choice < len(p.options): raise HTTPException(400, "Lựa chọn không hợp lệ")
         v = db.scalar(select(PollVote).where(PollVote.poll_id == p.id, PollVote.user_id == user.id))

@@ -1,7 +1,8 @@
+import { TableViewport } from '@/components/ui';
 // Trang tổng quan một khóa học: thanh 7 bước, danh sách buổi (trạng thái, thời lượng, bản thu), tài liệu gốc.
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Mic, Pencil, PlayCircle, Trash2, Check, FileDiff } from 'lucide-react';
+import { Mic, Pencil, PlayCircle, Trash2, Check, FileDiff, ShieldCheck } from 'lucide-react';
 import { PageFrame } from '@/layout/PageFrame';
 import { Card, Empty, CourseBadge, LessonBadge } from '@/components/ui';
 import { Hero } from '@/components/Tech';
@@ -26,6 +27,7 @@ function Inner({ course }: { course: Course }) {
         actions={<>
           {!published && <Link to={`/khoa-hoc/${course.id}/${cur.path}`} className="btn primary">Tiếp tục: {cur.label}</Link>}
           {published && <><Link to={`/hoc/${course.id}/${course.lessons.find((l) => l.isLive)?.id ?? ''}`} className="btn primary"><PlayCircle size={16} />Xem như học viên</Link><button className="btn" onClick={async () => { await api.unpublish(course.id); await refresh(); }}>Hủy xuất bản</button></>}
+          <Link to={`/khoa-hoc/${course.id}/quyen-truy-cap`} className="btn" title="Ai được xem khóa học: công khai hoặc theo lớp, thêm riêng, chặn"><ShieldCheck size={15} />Quyền truy cập{course.accessMode === 'cong-khai' ? ' · Công khai' : course.accessMode === 'theo-lop' ? ' · Theo lớp' : ''}</Link>
           <button className="btn" onClick={() => setEdit((e) => !e)}><Pencil size={15} />Sửa thông tin</button>
           <button className="btn danger" aria-label="Xóa khóa học" title="Xóa khóa học" onClick={async () => { if (window.confirm(`Xóa khóa "${course.title}" cùng mọi buổi học và câu hỏi?`)) { await api.deleteCourse(course.id); await refresh(); nav('/khoa-hoc'); } }}><Trash2 size={15} /></button>
         </>} />
@@ -42,7 +44,7 @@ function Inner({ course }: { course: Course }) {
       <CourseStepper course={course} active={null} />
       <div className="stack">
         <Card title="Các buổi học" sub={`${course.lessons.length} buổi`} flush>
-          <table className="table">
+          <TableViewport><table className="table">
             <thead><tr><th>Buổi</th><th>Trạng thái</th><th>Thời lượng</th><th>Bản thu</th><th></th></tr></thead>
             <tbody>
               {course.lessons.map((l) => (
@@ -59,7 +61,7 @@ function Inner({ course }: { course: Course }) {
                 </tr>
               ))}
             </tbody>
-          </table>
+          </table></TableViewport>
         </Card>
         <Card title="Tài liệu gốc" sub={`${course.documents.length} tệp`} aside={<span className="flex gap-8 wrap"><Link to={`/khoa-hoc/${course.id}/ra-soat`} className="btn sm ghost"><FileDiff size={14} />Rà soát học liệu</Link><Link to={`/khoa-hoc/${course.id}/tai-lieu`} className="btn sm">Quản lý tài liệu</Link></span>} flush>
           {course.documents.length === 0 ? <Empty title="Chưa có tài liệu">Tải giáo trình, đề cương hoặc slide của khóa.</Empty> : <DocTable docs={course.documents} />}

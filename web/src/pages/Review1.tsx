@@ -1,3 +1,4 @@
+import { TableViewport } from '@/components/ui';
 // BƯỚC 2 - Lộ trình (duyệt lần 1): giảng viên sửa kết quả học tập, tên buổi, gắn kết quả và nguồn cho từng buổi.
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -64,10 +65,10 @@ function Inner({ course }: { course: Course }) {
       <CourseStepper course={course} active="duyet-1" />
       <div className="grid two">
         <Card title="Các buổi học" sub="Bấm vào mã KQ để gắn hoặc bỏ" flush>
-          <table className="table">
+          <TableViewport><table className="table">
             <thead><tr><th>Buổi</th><th>Chủ đề</th><th>Kết quả</th><th>Nguồn trong tài liệu</th></tr></thead>
             <tbody>{course.lessons.map((l) => <LessonRow key={l.id + l.title + l.outcomeIds.join()} course={course} l={l} />)}</tbody>
-          </table>
+          </table></TableViewport>
         </Card>
         <Card title="Kết quả học tập" sub={`${course.outcomes.length} kết quả`} flush foot={<button className="btn sm" onClick={addOutcome}><Plus size={14} />Thêm kết quả</button>}>
           {course.outcomes.length === 0 ? <Empty title="Chưa có kết quả học tập">Thêm kết quả mà học viên cần đạt sau khóa.</Empty> : course.outcomes.map((o) => <OutcomeRow key={o.id + o.text} course={course} o={o} />)}

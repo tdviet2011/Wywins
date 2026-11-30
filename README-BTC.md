@@ -11,10 +11,13 @@ Tác giả: Thân Đức Việt. Sản phẩm biến tài liệu giảng dạy c
 6. **Thăm dò nhanh:** giảng viên bình chọn mức hiểu bài theo buổi (có thể ẩn tên) để điều chỉnh cách giảng.
 7. **Cập nhật giáo trình và rà soát học liệu:** khi thay tài liệu nguồn (v1 sang v2), AI đề xuất slide, lời giảng, câu hỏi cần sửa, hiện nội dung cũ và mới để giảng viên duyệt; học viên nhận thông báo cập nhật kèm liên kết tới đúng slide.
 8. **Sơ đồ kiến thức tương tác:** học viên bấm từng khái niệm để xem giải thích, ví dụ, đoạn video và câu luyện tập.
+9. **Video bài giảng (cập nhật 30/11/2026):** Storyboard kéo thả, 10 bố cục slide (chữ, ảnh trái/phải/trên/lớn, lý thuyết, so sánh, quy trình, ví dụ, tổng kết), chèn ảnh và biểu đồ từ số liệu giảng viên nhập, giọng đọc miễn phí bằng trình duyệt hoặc giảng viên tự thu âm từng slide, avatar chibi bật/tắt/đổi cỡ và cử động miệng theo âm lượng, phụ đề bấm để tua, tìm kiếm trong phụ đề.
+10. **Công cụ học tập của học viên:** ghi chú gắn mốc thời gian, flashcards, FAQ từ câu hỏi đã được giảng viên duyệt (ẩn tên người hỏi), AI tạo quiz từ nội dung bài.
+11. **Tài khoản và lịch:** đăng nhập bằng Google hoặc mật khẩu, "Lịch của tôi", nhắn tin trực tiếp, đặt lịch phòng học, gửi email nhắc theo lịch.
 
 ## Công nghệ
 - Giao diện: React 18 + TypeScript (Vite), Three.js cho lớp học 3D.
-- Máy chủ: Python FastAPI + SQLAlchemy. Database dùng SQLite khi chạy trên máy, PostgreSQL (Supabase) khi chạy online.
+- Máy chủ: Python FastAPI + SQLAlchemy; AI văn bản dùng Google Gemini qua khóa đặt ở biến môi trường (không có trong mã nguồn), không có khóa thì chạy bản quy tắc. Database dùng SQLite khi chạy trên máy, PostgreSQL (Supabase) khi chạy online.
 - Đọc tài liệu: pypdf, pypdfium2, python-docx, python-pptx.
 - Triển khai: Dockerfile + render.yaml (Render).
 
@@ -40,7 +43,7 @@ cd web && npm install && npm run dev
 
 ## Phần AI: đã có và đang phát triển
 - **Đã chạy được:** gợi ý slide và lời giảng từ tài liệu gốc kèm trích nguồn (số trang hoặc mục), kiểm tra chất lượng bài so với kết quả học tập, xuất file PowerPoint. Các tính năng 5 đến 8 ở trên cũng chạy được, phần "AI" của chúng là bản luật đơn giản (rule-based) đặt sau các hàm rõ ràng để thay bằng mô hình thật.
-- **Đang phát triển (hiện là bản giả, có giao diện chờ sẵn trong `web/src/services/ai/`):** AI soạn lộ trình và quiz tự động, hình tượng giảng viên nhép miệng theo giọng (dự kiến dùng mô hình mã nguồn mở), xuất video hoàn chỉnh.
+- **Đang phát triển (hiện là bản giả hoặc bản đơn giản, có giao diện chờ sẵn trong `web/src/services/ai/`):** AI soạn lộ trình tự động; avatar nhép miệng đúng từng âm (hiện chỉ theo âm lượng).
 
 ## Tài liệu kèm theo
 - `so-do-v4/`: sơ đồ khối và luồng chức năng.

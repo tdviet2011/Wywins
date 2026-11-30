@@ -4,11 +4,12 @@
  */
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { PlayCircle, Send } from 'lucide-react';
+import { PlayCircle, Send, BookmarkPlus } from 'lucide-react';
 import { PageFrame } from '@/layout/PageFrame';
 import { PageHead, Card, Empty } from '@/components/ui';
 import { useApp, fmtTime } from '@/services/store/AppStore';
 import { api } from '@/services/api';
+import { FaqEditor } from '@/components/FaqEditor';
 
 const REWIND = 20; // giây lùi lại khi mở clip để xem ngữ cảnh
 
@@ -19,6 +20,8 @@ export default function QuestionInbox() {
   const [selId, setSelId] = useState<string>();
   const sel = list.find((q) => q.id === selId) ?? list[0];
   const [draft, setDraft] = useState('');
+  const [faqFor, setFaqFor] = useState(''); // mã câu hỏi đang được biên soạn thành FAQ
+  const [faqDone, setFaqDone] = useState('');
   const course = sel && getCourse(sel.courseId);
   const lesson = course?.lessons.find((l) => l.id === sel?.lessonId);
   const seg = lesson?.segments.find((s) => sel!.timestampSec >= s.start && sel!.timestampSec < s.end);
@@ -40,7 +43,7 @@ export default function QuestionInbox() {
             {list.map((q) => {
               const l = getCourse(q.courseId)?.lessons.find((x) => x.id === q.lessonId);
               return (
-                <button key={q.id} className={`inbox-item ${sel?.id === q.id ? 'on' : ''}`} onClick={() => { setSelId(q.id); setDraft(''); }}>
+                <button key={q.id} className={`inbox-item ${sel?.id === q.id ? 'on' : ''}`} onClick={() => { setSelId(q.id); setDraft(''); setFaqFor(''); setFaqDone(''); }}>
                   <div className="flex between center small muted"><b style={{ color: 'var(--text)' }}>{q.learnerName}</b><span>{q.createdAt}</span></div>
                   <div style={{ marginTop: 4 }}>{q.text}</div>
                   <div className="flex gap-8 center mt-8 small muted"><span className={`ts ${q.status === 'da-tra-loi' ? 'ok' : ''}`}>{fmtTime(q.timestampSec)}</span>Buổi {l?.week}</div>
@@ -58,6 +61,12 @@ export default function QuestionInbox() {
               <div style={{ flex: 1, padding: 20, display: 'flex', flexDirection: 'column', gap: 10 }}>
                 <div className="bubble"><div className="who">{sel.learnerName} · {sel.createdAt}</div>{sel.text}</div>
                 {sel.replies.map((r, i) => <div key={i} className="bubble me"><div className="who">{r.author} · {r.at}</div>{r.text}</div>)}
+                {/* Câu đã trả lời có giá trị chung: giảng viên biên soạn lại ẩn danh thành FAQ công khai cho cả lớp */}
+                {!learner && sel.status === 'da-tra-loi' && (faqFor === sel.id ? (
+                  <FaqEditor lessonId={lesson.id} atSec={sel.timestampSec} question={sel.text} answer={sel.replies.at(-1)?.text ?? ''} sourceQuestionId={sel.id}
+                    onSaved={() => { setFaqFor(''); setFaqDone(sel.id); }} onCancel={() => setFaqFor('')} />
+                ) : faqDone === sel.id ? <div className="note">Đã đăng vào FAQ của buổi này. Xem hoặc ẩn ở tab FAQ dưới trình phát.</div>
+                  : <div><button className="btn sm" onClick={() => setFaqFor(sel.id)}><BookmarkPlus size={14} />Đưa vào FAQ</button> <span className="small muted">Viết lại cho chung, không lộ tên học viên.</span></div>)}
               </div>
               {!learner && <div style={{ padding: '14px 20px', borderTop: '1px solid var(--border)' }}>
                 <textarea className="textarea" placeholder="Viết câu trả lời…" value={draft} onChange={(e) => setDraft(e.target.value)} />

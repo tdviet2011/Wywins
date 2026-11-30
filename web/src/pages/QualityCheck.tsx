@@ -1,3 +1,4 @@
+import { TableViewport } from '@/components/ui';
 // BƯỚC 4 - Kiểm tra chất lượng: đối chiếu bài giảng và quiz với kết quả học tập (chỉ gợi ý, giảng viên quyết định).
 import { useMemo } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
@@ -23,7 +24,7 @@ function Inner({ course }: { course: Course }) {
       <PageHead title="Kiểm tra chất lượng" lead="Đối chiếu bài giảng và quiz với kết quả học tập. Đây chỉ là gợi ý, bạn quyết định sửa hay giữ."
         actions={<><Link to={`/khoa-hoc/${course.id}/soan-thao`} className="btn">Quay lại sửa</Link><button className="btn primary" onClick={async () => { await api.patchCourse(course.id, { step: 'duyet-2' }); await refresh(); nav(`/khoa-hoc/${course.id}/duyet-2`); }}>Sang duyệt</button></>} />
       <CourseStepper course={course} active="kiem-tra" />
-      <div className="grid stats" style={{ gridTemplateColumns: 'repeat(4, minmax(0,1fr))' }}>
+      <div className="grid stats quality-stats">
         <Card><div className="stat"><div className="label">Kết quả có quiz đo</div><div className="value">{stats.coverage[0]}<small>/ {stats.coverage[1]}</small></div></div></Card>
         <Card><div className="stat"><div className="label">Quiz mức vận dụng+</div><div className="value">{stats.highPct}<small>%</small></div></div></Card>
         <Card><div className="stat"><div className="label">Buổi có nguồn dẫn</div><div className="value">{stats.sourced[0]}<small>/ {stats.sourced[1]}</small></div></div></Card>
@@ -41,13 +42,13 @@ function Inner({ course }: { course: Course }) {
         </Card>
         <Card title="Độ phủ kết quả học tập" sub="Buổi nào đề cập kết quả nào">
           {course.outcomes.length === 0 ? <p className="muted">Chưa có kết quả học tập.</p> : (
-            <table className="table" style={{ margin: '-8px -16px' }}>
+            <TableViewport><table className="table">
               <thead><tr><th>KQ</th>{course.lessons.map((l) => <th key={l.id} style={{ textAlign: 'center', padding: '8px 4px' }}>{l.week}</th>)}</tr></thead>
               <tbody>{course.outcomes.map((o) => (
                 <tr key={o.id}><td style={{ fontWeight: 600 }} title={o.text}>{o.id}</td>
                   {course.lessons.map((l) => <td key={l.id} style={{ textAlign: 'center', padding: '10px 4px' }}><span style={{ display: 'inline-block', width: 14, height: 14, borderRadius: 3, background: l.outcomeIds.includes(o.id) ? 'var(--accent-line)' : 'var(--surface-sunken)' }} /></td>)}</tr>
               ))}</tbody>
-            </table>
+            </table></TableViewport>
           )}
         </Card>
       </div>

@@ -8,21 +8,21 @@
 /* Thanh tab Thảo luận | Tổng kết */
 .ssum-tabs { width: 100%; }
 .ssum-tabbar { display: flex; gap: 4px; padding: 3px; border-radius: 10px; background: rgba(255, 255, 255, .07); border: 1px solid rgba(255, 255, 255, .14); margin-bottom: 8px; }
-.ssum-tabbar button { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 32px; border: 0; border-radius: 8px; background: transparent; color: #b8cadb; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.ssum-tabbar button { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 32px; border: 0; border-radius: 8px; background: transparent; color: #b8cadb; font: inherit; font-size: 16px; font-weight: 600; cursor: pointer; }
 .ssum-tabbar button.on { background: #0e7490; color: #fff; }
 .ssum-tabbar button:focus-visible { outline: 2px solid var(--cyan-400); outline-offset: 1px; }
 .lt-right .ssum-tabs .chat { margin-top: 0; }
 
 /* Khung trong bàn */
 .ssum-panel { display: grid; gap: 10px; max-height: clamp(260px, calc(100vh - 360px), 640px); overflow-y: auto; padding-right: 2px; }
-.ssum-hint, .ssum-empty, .ssum-meta { margin: 0; font-size: 12.5px; color: var(--s-muted); line-height: 1.45; }
+.ssum-hint, .ssum-empty, .ssum-meta { margin: 0; font-size: 14.5px; color: var(--s-muted); line-height: 1.45; }
 .ssum-empty { text-align: center; padding: 10px 0; }
 .ssum-make { display: grid; gap: 8px; }
 .ssum-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-.ssum-row .select, .ssum-row .input { height: 30px; font-size: 12.5px; flex: 1 1 130px; min-width: 0; padding: 0 8px; }
-.ssum-err { font-size: 12.5px; color: var(--danger); }
-.ssum-msg { font-size: 12.5px; color: var(--s-muted); }
-.ssum-all { font-size: 12.5px; color: var(--s-accent); text-decoration: none; justify-self: start; }
+.ssum-row .select, .ssum-row .input { height: 30px; font-size: 14.5px; flex: 1 1 130px; min-width: 0; padding: 0 8px; }
+.ssum-err { font-size: 14.5px; color: var(--danger); }
+.ssum-msg { font-size: 14.5px; color: var(--s-muted); }
+.ssum-all { font-size: 14.5px; color: var(--s-accent); text-decoration: none; justify-self: start; }
 .ssum-all:hover { text-decoration: underline; }
 
 /* Một bản tổng kết */
@@ -32,27 +32,27 @@
 .ssum-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; cursor: default; }
 summary.ssum-head { cursor: pointer; list-style: none; }
 summary.ssum-head::-webkit-details-marker { display: none; }
-summary.ssum-head::before { content: '▸'; color: var(--s-muted); font-size: 12px; }
+summary.ssum-head::before { content: '▸'; color: var(--s-muted); font-size: 14px; }
 details[open] > summary.ssum-head::before { content: '▾'; }
-.ssum-head b { font-size: 14px; }
+.ssum-head b { font-size: 16.5px; }
 .ssum-head .ssum-meta { flex-basis: 100%; }
 .ssum-sec { display: grid; gap: 6px; }
-.ssum-sec h5 { margin: 4px 0 0; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--s-muted); }
-.ssum-sec ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; font-size: 13.5px; line-height: 1.45; }
+.ssum-sec h5 { margin: 4px 0 0; font-size: 14px; text-transform: uppercase; letter-spacing: .04em; color: var(--s-muted); }
+.ssum-sec ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; font-size: 16px; line-height: 1.45; }
 .ssum-item { display: flex; gap: 4px; align-items: flex-start; }
-.ssum-item textarea { flex: 1; min-width: 0; height: auto; min-height: 44px; padding: 6px 8px; font-size: 13px; line-height: 1.4; resize: vertical; }
+.ssum-item textarea { flex: 1; min-width: 0; height: auto; min-height: 44px; padding: 6px 8px; font-size: 16px; line-height: 1.4; resize: vertical; }
 .ssum-x { flex: none; width: 26px; height: 26px; display: grid; place-items: center; border: 0; border-radius: 6px; background: transparent; color: var(--s-muted); cursor: pointer; }
 .ssum-x:hover { background: var(--s-soft); color: var(--danger); }
-.ssum-add { justify-self: start; display: inline-flex; align-items: center; gap: 4px; border: 0; background: transparent; color: var(--s-accent); font: inherit; font-size: 12.5px; cursor: pointer; padding: 2px 0; }
+.ssum-add { justify-self: start; display: inline-flex; align-items: center; gap: 4px; border: 0; background: transparent; color: var(--s-accent); font: inherit; font-size: 14.5px; cursor: pointer; padding: 2px 0; }
 .ssum-task-edit { display: grid; gap: 4px; padding-bottom: 6px; border-bottom: 1px dashed var(--s-line); }
-.ssum-check { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; }
+.ssum-check { display: flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 600; }
 .ssum-check input { width: 16px; height: 16px; accent-color: var(--accent); }
 
 /* Danh sách nhiệm vụ đã chia sẻ */
 .ssum ul.ssum-tasks { list-style: none; padding: 0; gap: 6px; }
 .ssum-tasks li { display: flex; gap: 8px; align-items: flex-start; }
 .ssum-tasks li > span { display: grid; gap: 1px; min-width: 0; overflow-wrap: anywhere; }
-.ssum-tasks small { font-size: 11.5px; color: var(--s-muted); }
+.ssum-tasks small { font-size: 14px; color: var(--s-muted); }
 .ssum-tasks li.mine small { color: var(--s-accent); font-weight: 600; }
 .ssum-tasks li.done .ssum-ttext { text-decoration: line-through; color: var(--s-muted); }
 .ssum-tick { flex: none; display: grid; place-items: center; width: 24px; height: 24px; border: 0; border-radius: 6px; background: transparent; color: var(--s-muted); cursor: pointer; padding: 0; }

@@ -12,20 +12,19 @@ const stepLabel = (c: Course) => (c.status === 'da-xuat-ban' ? 'Đã xuất bả
 
 export function CourseTable({ courses, compact }: { courses: Course[]; compact?: boolean }) {
   return (
-    <div className="tp-tablewrap">
-    <table className="table">
-      <thead><tr><th>Khóa học</th><th>Quy trình</th><th>Buổi đã duyệt</th><th>Trạng thái</th>{!compact && <th>Cập nhật</th>}<th></th></tr></thead>
+    <div className="tp-tablewrap table-viewport" role="region" aria-label="Danh sách khóa học" tabIndex={0}>
+    <table className={`table course-table ${compact ? 'compact' : ''}`}>
+      <thead><tr><th>Khóa học / quy trình</th><th>Buổi đã duyệt</th><th>Trạng thái</th>{!compact && <th>Cập nhật</th>}<th><span className="sr-only">Thao tác</span></th></tr></thead>
       <tbody>
         {courses.map((c) => {
           const done = courseProgress(c);
           return (
             <tr key={c.id}>
-              <td><Link to={`/khoa-hoc/${c.id}`} className="row-title">{c.title}</Link><div className="row-sub"><span className="tp-code">{c.code}</span> {c.weeks} buổi{c.audience ? ` · ${c.audience}` : ''}</div></td>
-              <td><StepRail course={c} /><div className="small muted mt-8">{stepLabel(c)}</div></td>
-              <td style={{ width: compact ? 90 : 150 }}><div className="tp-mono small">{done}/{c.lessons.length}</div><div className="tp-bar mt-8"><i style={{ width: `${c.lessons.length ? (done / c.lessons.length) * 100 : 0}%` }} /></div></td>
+              <td><Link to={`/khoa-hoc/${c.id}`} className="row-title">{c.title}</Link><div className="row-sub"><span className="tp-code">{c.code}</span> {c.weeks} buổi{c.audience ? ` · ${c.audience}` : ''}</div><div className="course-workflow"><StepRail course={c} /><span className="small muted">{stepLabel(c)}</span></div></td>
+              <td><div className="tp-mono small">{done}/{c.lessons.length}</div><div className="tp-bar mt-8"><i style={{ width: `${c.lessons.length ? (done / c.lessons.length) * 100 : 0}%` }} /></div></td>
               <td><CourseBadge s={c.status} /></td>
               {!compact && <td className="tp-mono small muted">{fmtDate(c.updatedAt)}</td>}
-              <td className="right"><Link to={`/khoa-hoc/${c.id}`} className="btn sm" aria-label="Mở">{compact ? null : "Mở"}<ArrowRight size={14} /></Link></td>
+              <td className="right"><Link to={`/khoa-hoc/${c.id}`} className="btn sm" aria-label={`Mở khóa học ${c.title}`}>Mở</Link></td>
             </tr>
           );
         })}

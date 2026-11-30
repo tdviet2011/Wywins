@@ -3,7 +3,7 @@
  * Trang nào cũng lấy dữ liệu bằng useApp(). Sau mỗi thay đổi qua api, gọi refresh() để tải lại.
  */
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { api, getToken, setToken, type ProfilePatch, type Session } from '@/services/api';
+import { api, getToken, setToken, type GoogleAuthIn, type ProfilePatch, type Session } from '@/services/api';
 import type { Course, Notification, Role, SourceDocument, TimedQuestion, User } from '@/types/domain';
 
 /** Bản sao dữ liệu từ backend để hiển thị. Thay đổi đi qua `api`, rồi gọi refresh(). */
@@ -18,6 +18,8 @@ interface AppState {
   /** true khi đang kiểm tra phiên đăng nhập đã lưu */
   authLoading: boolean;
   login: (identifier: string, password: string) => Promise<void>;
+  loginGoogle: (b: GoogleAuthIn) => Promise<User>;
+  chooseRole: (role: Role, title?: string) => Promise<void>;
   register: (b: { name: string; phone: string; email?: string; username?: string; birthDate: string; password: string; role: Role; title?: string; gender?: string; className?: string; acceptTerms: boolean; acceptCopyright: boolean }) => Promise<User>;
   logout: () => Promise<void>;
   updateProfile: (b: ProfilePatch) => Promise<void>;
@@ -69,6 +71,8 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
     user, courses, documents, questions, notifications, loading, error, getCourse, refresh, authLoading,
     login: async (identifier, password) => { start(await api.login({ identifier, password })); },
     register: async (b) => start(await api.register(b)),
+    loginGoogle: async (b) => { const s = await api.google(b); if (s.isNew) { try { sessionStorage.setItem('chon-vai-tro', '1'); } catch { /* bỏ qua */ } } return start(s); },
+    chooseRole: async (role, title) => { setUser(await api.chooseRole({ role, title })); },
     logout: async () => { try { await api.logout(); } catch { /* bỏ qua */ } setToken(null); setUser(null); setCourses([]); setDocuments([]); setQuestions([]); setNotifications([]); },
     updateProfile: async (b) => { setUser(await api.updateMe(b)); },
     changePassword: async (oldPw, newPw) => { await api.changePassword({ old: oldPw, new: newPw }); },

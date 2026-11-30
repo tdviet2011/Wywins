@@ -16,7 +16,7 @@ export default function Terms() {
           <p><b>5. Bản quyền.</b> Hệ thống MOOCraft AI (mã nguồn, giao diện, thiết kế) thuộc bản quyền của Thân Đức Việt. Nội dung do giảng viên tạo ra vẫn thuộc về giảng viên.</p>
           <p><b>6. Chấm dứt.</b> Tài khoản vi phạm điều khoản có thể bị khóa.</p>
         </div>
-        <p className="small mt-16"><Link to="/dang-ky" className="auth-link">← Quay lại đăng ký</Link></p>
+        <p className="small mt-16"><Link to="/dang-nhap" className="auth-link">← Quay lại đăng nhập</Link></p>
       </div>
     </AuthLayout>
   );

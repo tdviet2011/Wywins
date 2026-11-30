@@ -9,6 +9,8 @@ import { withCourse } from '@/lib/withCourse';
 import { fmtTime, useApp } from '@/services/store/AppStore';
 import { api } from '@/services/api';
 import type { Course } from '@/types/domain';
+import { SlideNarration } from '@/components/SlideNarration';
+import '@/styles/narration.css';
 
 const AVATARS = [
   { id: 'chibi', label: 'Chibi', note: 'Nhân vật hoạt hình đơn giản' },
@@ -28,6 +30,7 @@ function Inner({ course }: { course: Course }) {
   const [clipUrl, setClipUrl] = useState('');
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
+  const [narrationBusy, setNarrationBusy] = useState(false);
   const [tick, setTick] = useState(0);
   const mr = useRef<MediaRecorder | null>(null);
   const chunks = useRef<Blob[]>([]);
@@ -47,6 +50,8 @@ function Inner({ course }: { course: Course }) {
 
   const start = async () => {
     setErr('');
+    window.speechSynthesis?.cancel();
+    document.querySelectorAll('audio').forEach((audio) => audio.pause());
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       const r = new MediaRecorder(stream); chunks.current = [];
@@ -61,29 +66,30 @@ function Inner({ course }: { course: Course }) {
 
   return (
     <PageFrame crumbs={[{ label: 'Khóa học', to: '/khoa-hoc' }, { label: course.code, to: `/khoa-hoc/${course.id}` }, { label: 'Thu âm' }]}>
-      <PageHead title="Thu âm bài giảng" lead="Đọc theo lời giảng đã soạn. Bản thu được dùng làm giọng của buổi học."
-        actions={<button className="btn primary" onClick={async () => { await api.patchCourse(course.id, { step: 'xuat-ban' }); await refresh(); nav(`/khoa-hoc/${course.id}/xuat-ban`); }}>Sang xuất bản</button>} />
+      <PageHead title="Giọng đọc bài giảng" lead="Nghe miễn phí trên web bằng giọng trình duyệt, hoặc lưu bản thu cho buổi học."
+        actions={<button className="btn primary" disabled={narrationBusy || rec || busy} onClick={async () => { await api.patchCourse(course.id, { step: 'xuat-ban' }); await refresh(); nav(`/khoa-hoc/${course.id}/xuat-ban`); }}>Sang xuất bản</button>} />
       <CourseStepper course={course} active="thu-am" />
-      <div className="grid" style={{ gridTemplateColumns: '260px minmax(0,1fr)', alignItems: 'start' }}>
+      <div className="grid editor-layout">
         <Card title="Các buổi" flush>
           {approved.map((l) => (
-            <button key={l.id} className={`inbox-item ${l.id === lesson.id ? 'on' : ''}`} onClick={() => setParams({ b: l.id })}>
+            <button key={l.id} className={`inbox-item ${l.id === lesson.id ? 'on' : ''}`} disabled={narrationBusy || rec || busy} onClick={() => setParams({ b: l.id })}>
               <div className="flex between center"><span className="small muted">Buổi {l.week}</span>{l.hasAudio ? <span className="badge ok">Đã thu</span> : <LessonBadge s={l.state} />}</div>
-              <div style={{ fontWeight: 600, marginTop: 4, fontSize: 13.5 }}>{l.title}</div>
+              <div style={{ fontWeight: 600, marginTop: 4, fontSize: 16 }}>{l.title}</div>
             </button>
           ))}
         </Card>
         <div className="stack">
-          <Card title={`Buổi ${lesson.week}. ${lesson.title}`} sub={`Lời giảng dự kiến ${fmtTime(lesson.durationSec)}`}>
+          <SlideNarration key={`${lesson.id}-${params.get('slide') ?? ''}`} lesson={lesson} refresh={refresh} initialSlide={(Number(params.get('slide')) || 1) - 1} editLink={`/khoa-hoc/${course.id}/soan-thao?b=${lesson.id}`} onBusyChange={setNarrationBusy} disabled={rec || busy} />
+          {lesson.hasAudio && <Card title="Bản thu toàn buổi" sub="Bản thu dùng cho bài giảng đã có trước khi thu âm theo từng slide.">
             {lesson.hasAudio && !clip && (
               <div className="mb-16"><div className="small muted" style={{ marginBottom: 6 }}>Bản thu hiện có</div>
                 <div className="flex gap-12 center"><audio controls src={api.audioUrl(lesson.id, tick)} style={{ flex: 1 }} /><button className="btn sm danger" onClick={async () => { await api.deleteAudio(lesson.id); await refresh(); }}><Trash2 size={14} />Xóa bản thu</button></div></div>
             )}
             <div className="flex gap-12 center wrap">
-              {!rec ? <button className="btn primary" onClick={start}><Mic size={16} />{lesson.hasAudio ? 'Thu lại' : 'Bắt đầu thu'}</button> : <button className="btn danger" style={{ borderColor: 'var(--danger)' }} onClick={stop}><Square size={14} />Dừng thu</button>}
+              {!rec ? <button className="btn primary" disabled={narrationBusy || busy} onClick={start}><Mic size={16} />{lesson.hasAudio ? 'Thu lại' : 'Bắt đầu thu'}</button> : <button className="btn danger" style={{ borderColor: 'var(--danger)' }} onClick={stop}><Square size={14} />Dừng thu</button>}
               <span className="mono" style={{ fontFamily: 'var(--font-serif)', fontSize: 22, color: rec ? 'var(--danger)' : undefined }}>{fmtTime(sec)}</span>
               <span className="muted small">hoặc</span>
-              <button className="btn" disabled={busy} onClick={() => file.current?.click()}><Upload size={15} />Tải tệp âm thanh</button>
+              <button className="btn" disabled={busy || narrationBusy || rec} onClick={() => file.current?.click()}><Upload size={15} />Tải tệp âm thanh</button>
               <input ref={file} type="file" accept="audio/*" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) void upload(f); e.target.value = ''; }} />
             </div>
             {clip && !rec && (
@@ -91,7 +97,7 @@ function Inner({ course }: { course: Course }) {
                 <div className="flex gap-12 center"><audio controls src={clipUrl} style={{ flex: 1 }} /><button className="btn primary" disabled={busy} onClick={() => upload(clip)}><Save size={15} />{busy ? 'Đang lưu…' : 'Lưu bản thu'}</button><button className="btn ghost" onClick={() => setClip(null)}>Bỏ</button></div></div>
             )}
             {err && <div className="note err mt-16">{err}</div>}
-          </Card>
+          </Card>}
           <div className="grid half">
             <Card title="Lời giảng để đọc" flush>
               <div style={{ maxHeight: 360, overflow: 'auto' }}>

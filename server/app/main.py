@@ -22,16 +22,24 @@ from sqlalchemy.orm import Session
 from . import models as m
 from . import slides as sl
 from . import storage
+from . import lesson_media
+from . import video_export
 from . import study
 from . import polls  # Thăm dò nhanh: import trước create_all để tạo bảng polls, poll_votes
 from . import summaries  # tổng kết buổi học nhóm (bảng study_summaries, phải import trước create_all)
 from . import revise  # cập nhật giáo trình + thông báo cập nhật học liệu (phải import trước create_all)
 from . import concepts
+from . import google_auth  # đăng nhập / đăng ký bằng Google
+from . import ai_text  # AI thật (Gemini) cho nút AI viết lại / chia slide; chưa có khóa thì giao diện dùng bản quy tắc
+from . import learning_tools  # FAQ, ghi chú, flashcards của buổi học (bảng faqs, lesson_notes; import trước create_all)
+from . import direct_messages  # nhắn tin trực tiếp (bảng direct_messages; import trước create_all)
+from . import access  # phân quyền xem bài giảng theo lớp/email (bảng class_members, course_access; import trước create_all)
+from . import reminders  # lịch nhắc + gửi email cho học viên (bảng email_reminders, email_logs; import trước create_all)
 from .db import Base, SessionLocal, engine, get_db
 
 MAX_UPLOAD_MB = int(os.getenv("MAX_UPLOAD_MB", "50"))
 SESSION_DAYS = 30
-PUBLIC_PATHS = {"/api/auth/register", "/api/auth/login", "/api/health"}
+PUBLIC_PATHS = {"/api/auth/register", "/api/auth/login", "/api/auth/google", "/api/auth/config", "/api/health", "/api/cron/send-due"}  # cron tự kiểm tra khóa CRON_SECRET (reminders.py)
 
 Base.metadata.create_all(engine)
 
@@ -58,6 +66,12 @@ DEFAULT_USERS = [
     dict(id="gv1", name="Nguyễn Minh Anh", title="TS.", role="giang-vien", unit="Khoa Kinh tế", phone="0900000001",
          birth_date="1985-03-12", gender="Nữ", school="Trường Đại học Kinh tế", major="Kinh tế học", specialty="Kinh tế vi mô, Nguyên lý kinh tế học", years=12),
     dict(id="hv1", name="Trần Hoài Nam", title="", role="hoc-vien", unit="Lớp KT-K47", phone="0900000002", birth_date="2004-08-20", gender="Nam"),
+    # Thêm vài tài khoản thử để đăng nhập nhanh (chỉ có khi chạy trên máy với SEED_DEMO_USERS=1; mật khẩu đều là 123456)
+    dict(id="gv2", name="Lê Quang Huy", title="ThS.", role="giang-vien", unit="Khoa Kinh tế", phone="0900000003",
+         birth_date="1990-06-05", gender="Nam", school="Trường Đại học Kinh tế", major="Kinh tế học", specialty="Kinh tế vĩ mô", years=6),
+    dict(id="hv2", name="Phạm Thu Hà", title="", role="hoc-vien", unit="Lớp KT-K47", phone="0900000004", birth_date="2004-02-11", gender="Nữ"),
+    dict(id="hv3", name="Đỗ Gia Bảo", title="", role="hoc-vien", unit="Lớp KT-K47", phone="0900000005", birth_date="2003-11-30", gender="Nam"),
+    dict(id="hv4", name="Vũ Khánh Linh", title="", role="hoc-vien", unit="Lớp KT-K46", phone="0900000006", birth_date="2003-09-18", gender="Nữ"),
 ]
 
 
@@ -66,6 +80,10 @@ def hash_pw(pw: str) -> str:
     salt = secrets.token_hex(16)
     h = hashlib.pbkdf2_hmac("sha256", pw.encode(), bytes.fromhex(salt), 200_000).hex()
     return f"pbkdf2${salt}${h}"
+
+
+MAX_PW_LEN = 128  # giới hạn độ dài mật khẩu: tránh bị gửi chuỗi khổng lồ bắt máy chủ băm tốn sức
+DUMMY_HASH = None  # chuỗi băm giả (tạo lười), dùng để tài khoản không tồn tại cũng tốn thời gian như tài khoản có thật
 
 
 # So mật khẩu nhập vào với chuỗi băm đã lưu (so sánh an toàn theo thời gian, tránh đoán dần).
@@ -86,20 +104,49 @@ def migrate():
     cols += [("users", "years", "INTEGER DEFAULT 0"), ("questions", "learner_id", "VARCHAR"), ("study_tables", "password_hash", "VARCHAR"), ("notifications", "user_id", "VARCHAR"),
             ("study_messages", "att_path", "VARCHAR"), ("study_messages", "att_name", "VARCHAR"), ("study_messages", "att_kind", "VARCHAR"), ("study_messages", "att_size", "INTEGER"), ("lessons", "live", "JSON")]
     cols += [("lessons", "concept_map", "JSON")]  # sơ đồ kiến thức (concepts.py)
+    cols += [("lessons", "slide_media", "JSON")]
+    cols += [("lessons", "video_job", "JSON")]
+    cols += [("lesson_notes", "anchor", "JSON")]
+    cols += [("users", "google_sub", "VARCHAR")]  # đăng nhập Google (google_auth.py)
+    # Phân quyền xem bài giảng (access.py, 2026-11-29). Khóa có sẵn từ trước nhận 'cong-khai' để học viên đang học không bị mất bài.
+    cols += [("users", "google_email", "VARCHAR"), ("courses", "access_mode", "VARCHAR DEFAULT 'cong-khai'"), ("courses", "access_classes", "JSON")]
+    cols += [("users", "email_notify", "BOOLEAN DEFAULT TRUE")]  # nhận email nhắc lịch (reminders.py)
+    cols += [("email_reminders", "extra_emails", "JSON"), ("email_reminders", "audience", "VARCHAR DEFAULT 'tat-ca'"), ("email_reminders", "learner_ids", "JSON")]  # ô nhập email người nhận (reminders.py)
+    cols += [("study_schedules", "end_at", "VARCHAR"), ("study_schedules", "open_all", "BOOLEAN DEFAULT FALSE"), ("study_schedules", "secretary_id", "VARCHAR"), ("study_schedules", "participants", "JSON")]  # đặt lịch phòng học (study.py)
     for table, col, ddl in cols:
         if table in insp.get_table_names() and col not in [c["name"] for c in insp.get_columns(table)]:
-            with engine.begin() as cx: cx.execute(text(f"ALTER TABLE {table} ADD COLUMN {col} {ddl}"))
+            with engine.begin() as cx:
+                cx.execute(text(f"ALTER TABLE {table} ADD COLUMN {col} {ddl}"))
+                # Chỉ khóa ĐÃ xuất bản giữ 'cong-khai'; khóa chưa đăng phải được giảng viên chọn quyền xem lúc xuất bản.
+                if (table, col) == ("courses", "access_mode"): cx.execute(text("UPDATE courses SET access_mode = '' WHERE status <> 'da-xuat-ban'"))
 
 
 def snapshot(l) -> dict:
     """Chụp nội dung buổi học lúc xuất bản. Học viên luôn xem bản chụp này, nên giảng viên sửa buổi đã đăng không làm học viên thấy bản chưa duyệt."""
-    return dict(title=l.title, segments=l.segments, quiz=l.quiz, durationSec=l.duration_sec, outcomeIds=l.outcome_ids, sourceRefs=l.source_refs,
+    media = lesson_media.current_media(l.segments, l.slide_media)
+    segments = lesson_media.timing(l.segments, media)
+    job = l.video_job or {}
+    video_path = job.get("path") if job.get("state") == "ready" and job.get("signature") == video_export.export_signature(l) else None
+    return dict(title=l.title, segments=l.segments, quiz=l.quiz, durationSec=round(segments[-1]["end"]) if media else l.duration_sec, outcomeIds=l.outcome_ids, sourceRefs=l.source_refs,
+                audioPath=l.audio_path, slideMedia=media, avatarId=l.avatar_id, revision=uuid.uuid4().hex,
+                videoPath=video_path,
                 conceptMap={**concepts.normalize(l.concept_map, len(l.segments or []), len(l.quiz or [])), "updatedAt": l.concept_map.get("updatedAt")} if l.concept_map else None)  # sơ đồ đi cùng bản đăng (đã lọc chỉ số sai); học viên không thấy sơ đồ nháp
 
 
 def backfill_live(db: Session):
     """Database cũ (trước khi có cột live): buổi đang "Đã đăng" thì lấy nội dung hiện tại làm bản cho học viên."""
-    for l in db.scalars(select(m.Lesson).where(m.Lesson.state == "da-dang", m.Lesson.live.is_(None))): l.live = snapshot(l)
+    for l in db.scalars(select(m.Lesson)):
+        if any(not s.get("id") for s in l.segments or []):
+            l.segments = lesson_media.identify(l.segments)
+        if l.state == "da-dang" and l.live is None:
+            l.live = snapshot(l)
+        if l.live and "revision" not in l.live:
+            live = dict(l.live)
+            old = live.get("segments") or []
+            # Identical legacy slides share IDs. Draft-only edits keep their own IDs.
+            match = [next((d for d in l.segments if {k:v for k,v in d.items() if k != "id"} == s), s) for s in old]
+            live.update(segments=lesson_media.identify(match), audioPath=l.audio_path, slideMedia={}, avatarId=l.avatar_id, revision=uuid.uuid4().hex)
+            l.live = live
 
 
 # Chạy một lần khi server khởi động: nâng cấp database cũ, bổ sung bản cho học viên, tạo 2 tài khoản dùng thử nếu SEED_DEMO_USERS=1.
@@ -107,11 +154,12 @@ def backfill_live(db: Session):
 def ensure_users():
     migrate()
     with SessionLocal() as db:
-        backfill_live(db); db.commit()
+        backfill_live(db); video_export.interrupted(db); db.commit()
     if os.getenv("SEED_DEMO_USERS", "0") != "1": return  # server công khai: không tạo tài khoản mẫu
     with SessionLocal() as db:
         for u in DEFAULT_USERS:
             ex = db.get(m.User, u["id"])
+            if not ex and db.scalar(select(m.User.id).where(m.User.phone == u["phone"])): continue  # SĐT đã có người thật dùng: bỏ qua, không làm server lỗi khi khởi động
             if not ex:
                 db.add(m.User(**u, password_hash=hash_pw("123456"), created_at=now()))
             elif not ex.password_hash:  # database cũ: bổ sung thông tin đăng nhập cho tài khoản mẫu
@@ -121,20 +169,40 @@ def ensure_users():
         db.commit()
 
 
+# Vòng lặp nền gửi email theo lịch (mỗi 60 giây khi server thức). Đặt REMINDER_LOOP=0 để tắt (ví dụ khi chạy kiểm thử).
+@app.on_event("startup")
+def start_reminder_loop():
+    if os.getenv("REMINDER_LOOP", "1") != "0": reminders.start_background_loop()
+
+
 # Các hàm s_* đổi bản ghi database thành JSON (tên trường kiểu camelCase) để gửi cho giao diện web.
 # ---------- Serializer ----------
-def s_user(u): return dict(id=u.id, username=u.username or "", name=u.name, title=u.title or "", role=u.role, unit=u.unit or "", phone=u.phone or "", birthDate=u.birth_date or "", gender=u.gender or "", email=u.email or "", address=u.address or "", school=u.school or "", major=u.major or "", specialty=u.specialty or "", years=u.years or 0, bio=u.bio or "", createdAt=u.created_at or "")
+def s_user(u): return dict(id=u.id, username=u.username or "", name=u.name, title=u.title or "", role=u.role, unit=u.unit or "", phone=u.phone or "", birthDate=u.birth_date or "", gender=u.gender or "", email=u.email or "", emailNotify=u.email_notify is not False, address=u.address or "", school=u.school or "", major=u.major or "", specialty=u.specialty or "", years=u.years or 0, bio=u.bio or "", createdAt=u.created_at or "")
 def s_doc(d): return dict(id=d.id, courseId=d.course_id, name=d.name, kind=d.kind, sizeKb=d.size_kb, pages=d.pages, uploadedAt=d.uploaded_at, rightsConfirmed=d.rights_confirmed, hasFile=storage.exists(d.path))
 def s_lesson(l, learner=False):
     d = dict(id=l.id, week=l.week, title=l.title, outcomeIds=l.outcome_ids, sourceRefs=l.source_refs, state=l.state, aiGenerated=l.ai_generated, durationSec=l.duration_sec, clipId=l.clip_id, segments=l.segments, quiz=l.quiz, avatarId=l.avatar_id, hasAudio=bool(l.audio_path), isLive=l.live is not None)
     if learner and l.live:  # học viên xem bản đã duyệt và đăng, không xem bản giảng viên đang sửa dở
         d.update({k: v for k, v in l.live.items() if k in d}); d["state"] = "da-dang"
+    live = l.live if learner else None
+    media = live.get("slideMedia", {}) if live else l.slide_media
+    d["segments"] = lesson_media.timing(d["segments"], media, expose_stale=not learner)
+    if media and d["segments"]:
+        d["durationSec"] = round(d["segments"][-1]["end"])
+    d["hasAudio"] = bool(live.get("audioPath") if live else l.audio_path)
+    d["revision"] = live.get("revision") if live else None
+    d["publishedVideo"] = bool(live and live.get("videoPath"))
+    d["mediaPending"] = bool(not learner and l.live and (
+        lesson_media.current_media(l.segments, l.slide_media) != l.live.get("slideMedia", {}) or l.audio_path != l.live.get("audioPath") or l.avatar_id != l.live.get("avatarId")
+        or (l.segments or []) != l.live.get("segments", [])
+        or ((l.video_job or {}).get("state") == "ready" and (l.video_job or {}).get("path") != l.live.get("videoPath"))
+    ))
     return d
 def s_course(c, learner=False):
     """Học viên chỉ thấy các buổi đã đăng, và không thấy tài liệu gốc của giảng viên."""
     lessons = [l for l in c.lessons if l.live is not None] if learner else c.lessons
     docs = [] if learner else [s_doc(d) for d in c.documents]
-    return dict(id=c.id, code=c.code, title=c.title, audience=c.audience, weeks=c.weeks, status=c.status, step=c.step, instructorId=c.instructor_id, outcomes=c.outcomes, documents=docs, lessons=[s_lesson(l, learner) for l in lessons], updatedAt=c.updated_at, learners=c.learners)
+    return dict(id=c.id, code=c.code, title=c.title, audience=c.audience, weeks=c.weeks, status=c.status, step=c.step, instructorId=c.instructor_id, outcomes=c.outcomes, documents=docs, lessons=[s_lesson(l, learner) for l in lessons], updatedAt=c.updated_at, learners=c.learners,
+                **({} if learner else dict(accessMode=c.access_mode or "", accessClasses=c.access_classes or [])))
 def s_reply(r): return dict(author=r.author, text=r.text, at=r.at, fromInstructor=r.from_instructor)
 def s_q(q): return dict(id=q.id, courseId=q.course_id, lessonId=q.lesson_id, clipId=q.clip_id, timestampSec=q.timestamp_sec, learnerName=q.learner_name, text=q.text, createdAt=q.created_at, status=q.status, replies=[s_reply(r) for r in q.replies])
 # Điều kiện lọc thông báo của một người: đúng vai trò, và gửi riêng cho người đó hoặc gửi chung cho cả vai trò.
@@ -229,8 +297,8 @@ def own_course(db: Session, cid: str, user: m.User) -> m.Course:
     return c
 
 
-def own_lesson(db: Session, lid: str, user: m.User) -> m.Lesson:
-    l = db.get(m.Lesson, lid)
+def own_lesson(db: Session, lid: str, user: m.User, lock=False) -> m.Lesson:
+    l = db.get(m.Lesson, lid, with_for_update=lock, populate_existing=lock)
     if not l: raise HTTPException(404, "Không tìm thấy buổi học")
     if l.course.instructor_id != user.id: raise HTTPException(403, "Đây không phải khóa học của bạn")
     return l
@@ -253,8 +321,14 @@ def delete_course_rows(db: Session, courses: list[m.Course]):
     db.execute(delete(m.Reply).where(m.Reply.question_id.in_(qids)))
     db.execute(delete(m.Question).where(m.Question.course_id.in_(ids)))
     polls.delete_for_courses(db, ids)  # xóa thăm dò và phiếu của khóa
+    reminders.delete_for_courses(db, ids)  # xóa lịch gửi mail gắn với khóa
+    learning_tools.delete_for_courses(db, ids)  # xóa FAQ, ghi chú, flashcards của khóa
+    access.delete_for_courses(db, ids)  # xóa chỉnh quyền riêng (thêm riêng / chặn) của khóa
     for c in courses:
-        for l in c.lessons: storage.delete(l.audio_path)
+        for l in c.lessons:
+            for path in lesson_media.media_paths(l.slide_media, l.live) | {l.audio_path, (l.live or {}).get("audioPath")}:
+                storage.delete(path)
+            video_export.remove_files(l)
         for d in c.documents:
             if d.path and not db.scalar(select(m.Document.id).where(m.Document.path == d.path, m.Document.course_id != c.id)) \
                     and not db.scalar(select(revise.DocVersion.id).where(revise.DocVersion.path == d.path).limit(1)): storage.delete(d.path)  # cleanup ở trên đã xóa phiên bản của khóa này, còn lại là của khóa khác
@@ -268,6 +342,16 @@ app.include_router(polls.build_router(current_user, teacher, own_course, own_les
 app.include_router(summaries.build_router(current_user))  # API tổng kết buổi học nhóm
 app.include_router(revise.build_router(current_user, teacher, own_course, own_lesson, upload_size, s_doc, s_lesson))
 app.include_router(concepts.build_router(current_user, own_lesson))  # sơ đồ kiến thức
+app.include_router(reminders.build_router(current_user, teacher, own_course))  # lịch nhắc + gửi email (/api/reminders, /api/cron/send-due)
+from . import calendar_view  # noqa: E402
+app.include_router(calendar_view.build_router(current_user))  # lịch tổng quát /api/calendar (2026-11-27)
+app.include_router(ai_text.build_router(teacher))  # /api/ai (2026-11-28)
+app.include_router(access.build_router(teacher, own_course))  # /api/classes, /api/courses/{cid}/access: phân quyền xem bài giảng (2026-11-29)
+app.include_router(learning_tools.build_router(current_user, teacher))  # FAQ, ghi chú, flashcards /api/learn (2026-11-28)
+app.include_router(direct_messages.build_router(current_user))  # nhắn tin trực tiếp /api/dm (2026-11-27)
+from . import slide_audio
+app.include_router(slide_audio.build_router(current_user, teacher, own_lesson, upload_size, s_lesson))
+app.include_router(video_export.build_router(current_user, teacher, own_lesson))
 
 
 # Tạo phiên đăng nhập mới: sinh token ngẫu nhiên, lưu vào bảng auth_sessions, trả token cho trình duyệt.
@@ -278,6 +362,7 @@ def new_session(db: Session, user: m.User):
 
 
 TITLES = ("", "CN.", "KS.", "ThS.", "TS.", "PGS.TS.", "GS.TS.")  # học vị cho phép (khớp TITLES ở web/src/lib/profile.ts)
+app.include_router(google_auth.build_router(new_session, TITLES, now, current_user, s_user))  # /api/auth/config, /api/auth/google (2026-11-28)
 
 
 class RegisterIn(BaseModel):
@@ -310,6 +395,7 @@ def register(body: RegisterIn, db: Session = Depends(get_db)):
         raise HTTPException(400, "Ngày sinh không hợp lệ")
     if not (1930 <= bd.year <= datetime.now().year - 15): raise HTTPException(400, "Ngày sinh không hợp lệ")
     if len(body.password) < 6: raise HTTPException(400, "Mật khẩu cần ít nhất 6 ký tự")
+    if len(body.password) > MAX_PW_LEN: raise HTTPException(400, f"Mật khẩu tối đa {MAX_PW_LEN} ký tự")
     if body.role not in ("giang-vien", "hoc-vien"): raise HTTPException(400, "Vai trò không hợp lệ")
     if db.scalar(select(m.User).where(m.User.phone == phone)): raise HTTPException(409, "Số điện thoại này đã có tài khoản")
     email = norm_email(body.email)
@@ -366,7 +452,11 @@ def login(body: LoginIn, db: Session = Depends(get_db)):
         u = db.scalar(select(m.User).where(m.User.phone == key))
     else:
         u = db.scalar(select(m.User).where(m.User.username == key))
-    if not u or not check_pw(body.password, u.password_hash):
+    global DUMMY_HASH
+    if u is None:  # không có tài khoản này: vẫn băm một lần để thời gian phản hồi không lộ tài khoản nào có thật
+        DUMMY_HASH = DUMMY_HASH or hash_pw(secrets.token_hex(8))
+        check_pw(body.password[:MAX_PW_LEN], DUMMY_HASH)
+    if not u or len(body.password) > MAX_PW_LEN or not check_pw(body.password, u.password_hash):
         FAILS.setdefault(key, []).append(time.time())
         raise HTTPException(401, "Sai tài khoản (số điện thoại, email hoặc tên đăng nhập) hoặc mật khẩu")
     FAILS.pop(key, None)
@@ -402,9 +492,10 @@ class ProfileIn(BaseModel):
     years: int | None = None
     bio: str | None = None
     username: str | None = None
+    emailNotify: bool | None = None  # nhận email nhắc lịch
 
 
-PROFILE_MAP = dict(username="username", name="name", title="title", birthDate="birth_date", gender="gender", email="email", address="address", unit="unit", school="school", major="major", specialty="specialty", years="years", bio="bio")
+PROFILE_MAP = dict(emailNotify="email_notify", username="username", name="name", title="title", birthDate="birth_date", gender="gender", email="email", address="address", unit="unit", school="school", major="major", specialty="specialty", years="years", bio="bio")
 
 
 # Cập nhật hồ sơ của chính mình (chỉ các trường gửi lên mới bị đổi).
@@ -445,8 +536,14 @@ class PasswordIn(BaseModel):
 
 @app.post("/api/auth/password")
 def change_password(body: PasswordIn, request: Request, user: m.User = Depends(current_user), db: Session = Depends(get_db)):
-    if not check_pw(body.old, user.password_hash): raise HTTPException(400, "Mật khẩu hiện tại không đúng")
+    fkey = "pw:" + user.id  # chống dò mật khẩu cũ bằng token bị lộ: dùng chung bộ đếm lần sai với đăng nhập
+    if len(recent_fails(fkey)) >= MAX_FAILS: raise HTTPException(429, "Nhập sai mật khẩu hiện tại quá nhiều lần, hãy thử lại sau 10 phút")
+    if len(body.old) > MAX_PW_LEN or not check_pw(body.old, user.password_hash):
+        FAILS.setdefault(fkey, []).append(time.time())
+        raise HTTPException(400, "Mật khẩu hiện tại không đúng")
+    FAILS.pop(fkey, None)
     if len(body.new) < 6: raise HTTPException(400, "Mật khẩu mới cần ít nhất 6 ký tự")
+    if len(body.new) > MAX_PW_LEN: raise HTTPException(400, f"Mật khẩu mới tối đa {MAX_PW_LEN} ký tự")
     user.password_hash = hash_pw(body.new)
     keep = _token(request.headers.get("authorization")) or request.query_params.get("token", "").strip()
     db.execute(delete(m.AuthSession).where(m.AuthSession.user_id == user.id, m.AuthSession.token != keep))  # đổi mật khẩu thì các máy khác phải đăng nhập lại
@@ -466,7 +563,7 @@ def users(user: m.User = Depends(current_user)):
 def list_courses(user: m.User = Depends(current_user), db: Session = Depends(get_db)):
     q = select(m.Course).order_by(m.Course.updated_at.desc())
     if user.role == "giang-vien": return [s_course(c) for c in db.scalars(q.where(m.Course.instructor_id == user.id))]
-    return [s_course(c, learner=True) for c in db.scalars(q.where(m.Course.status == "da-xuat-ban"))]
+    return [s_course(c, learner=True) for c in db.scalars(q.where(m.Course.status == "da-xuat-ban")) if access.can_view(db, user, c)]  # chỉ khóa được cấp quyền
 
 
 @app.get("/api/courses/{cid}")
@@ -475,7 +572,7 @@ def get_course(cid: str, user: m.User = Depends(current_user), db: Session = Dep
     if user.role == "giang-vien":
         if not c or c.instructor_id != user.id: raise HTTPException(404, "Không tìm thấy khóa học")
         return s_course(c)
-    if not c or c.status != "da-xuat-ban": raise HTTPException(404, "Không tìm thấy khóa học")
+    access.require_view(db, user, c)  # 404 nếu chưa xuất bản, 403 nếu không có quyền (kể cả mở bằng đường dẫn trực tiếp)
     return s_course(c, learner=True)
 
 
@@ -619,29 +716,52 @@ FIELD = {"outcomeIds": "outcome_ids", "sourceRefs": "source_refs", "aiGenerated"
 # SỬA BUỔI HỌC (tiêu đề, slide, lời giảng, quiz, trạng thái duyệt). Không cho tự đặt "Đã đăng": phải qua nút Xuất bản.
 @app.patch("/api/lessons/{lid}")
 def patch_lesson(lid: str, body: LessonPatch, user: m.User = Depends(teacher), db: Session = Depends(get_db)):
-    l = own_lesson(db, lid, user)
+    l = own_lesson(db, lid, user, lock=True)
     data = body.model_dump(exclude_none=True)
+    before_paths = lesson_media.media_paths(l.slide_media, l.live)
+    if "segments" in data:
+        if len(data["segments"]) > 200 or any(not isinstance(s, dict) for s in data["segments"]):
+            raise HTTPException(400, "Danh sách slide không hợp lệ")
+        for slide in data["segments"]:
+            if slide.get("imageShare") is not None and (type(slide["imageShare"]) is not int or not 25 <= slide["imageShare"] <= 65):
+                raise HTTPException(400, "Vùng ảnh phải chiếm từ 25% đến 65% slide")
+            if slide.get("image") and not isinstance(slide["image"], str):
+                raise HTTPException(400, "Hình minh họa không hợp lệ")
+            if not isinstance(slide.get("bullets", []), list) or any(not isinstance(line, str) for line in slide.get("bullets", [])):
+                raise HTTPException(400, "Nội dung slide không hợp lệ")
+            if any(not isinstance(slide.get(key, ""), str) for key in ("slideTitle", "transcript")):
+                raise HTTPException(400, "Tiêu đề hoặc lời giảng không hợp lệ")
+        data["segments"] = lesson_media.identify([{k: v for k, v in s.items() if k != "audio"} for s in data["segments"]])
+        ids = {s["id"] for s in data["segments"]}
+        if l.slide_media:
+            l.slide_media = {ident: track for ident, track in l.slide_media.items() if ident in ids}
     if "state" in data:
         if data["state"] not in ("chua-tao", "ban-nhap", "da-duyet", "co-video", "da-dang"): raise HTTPException(400, "Trạng thái buổi học không hợp lệ")
         if data["state"] == "da-dang" and l.state != "da-dang": raise HTTPException(400, "Hãy dùng nút Xuất bản để đăng buổi học")
     if "title" in data and not data["title"].strip(): raise HTTPException(400, "Tên buổi học không được để trống")
     if "durationSec" in data and not 0 <= data["durationSec"] <= 6 * 3600: raise HTTPException(400, "Thời lượng không hợp lệ")
     # Sửa nội dung buổi đã đăng: buổi về "Bản nháp" để duyệt lại; học viên vẫn xem bản cũ (cột live) tới khi đăng lại.
-    changed = any(k in data and data[k] != getattr(l, FIELD.get(k, k)) for k in ("title", "segments", "quiz", "durationSec", "outcomeIds", "sourceRefs"))
-    if l.state == "da-dang" and changed and data.get("state", "da-dang") == "da-dang": data["state"] = "ban-nhap"
+    changed = any(k in data and data[k] != getattr(l, FIELD.get(k, k)) for k in ("title", "quiz", "outcomeIds", "sourceRefs"))
+    if "segments" in data:
+        def content(segments):
+            return [{k: v for k, v in s.items() if k not in {"layout", "imageShare", "start", "end", "estimatedDuration", "audio", "avatar"}} for s in segments]
+        changed |= content(l.segments or []) != content(data["segments"])
+    if l.state in ("da-dang", "da-duyet", "co-video") and changed:
+        data["state"] = "chua-tao" if data.get("state") == "chua-tao" else "ban-nhap"
     # Slide hoặc câu quiz đổi vị trí/bị xóa: dời liên kết của sơ đồ kiến thức theo (xem concepts.remap).
     if ("segments" in data or "quiz" in data) and l.concept_map:
         l.concept_map = concepts.remap(l.concept_map, l.segments, data.get("segments", l.segments), l.quiz, data.get("quiz", l.quiz))
     for k, v in data.items(): setattr(l, FIELD.get(k, k), v)
     l.course.updated_at = today()
     db.commit()
+    for path in before_paths - lesson_media.media_paths(l.slide_media, l.live) - video_export.in_use(l): storage.delete(path)
     return s_lesson(l)
 
 
 # ---------- Gợi ý slide từ tài liệu và xuất PowerPoint ----------
 # GỢI Ý SLIDE: đọc tài liệu gốc của khóa, cắt thành các slide có trích nguồn (logic nằm trong slides.py).
 @app.post("/api/lessons/{lid}/suggest-slides")
-def suggest_slides(lid: str, docs: str = "", user: m.User = Depends(teacher), db: Session = Depends(get_db)):
+def suggest_slides(lid: str, docs: str = "", scope: str = "", user: m.User = Depends(teacher), db: Session = Depends(get_db)):
     """docs: danh sách id tài liệu cách nhau bằng dấu phẩy (bỏ trống = dùng mọi tài liệu của khóa)."""
     l = own_lesson(db, lid, user)
     want = {x for x in docs.split(",") if x}
@@ -651,7 +771,16 @@ def suggest_slides(lid: str, docs: str = "", user: m.User = Depends(teacher), db
         local = storage.open_local(d.path)  # cloud: tải về thư mục tạm để đọc
         if local: docs.append(dict(name=d.name, kind=d.kind, path=local))
     if not docs: return dict(slides=[], sourceRefs=[], note="Khóa này chưa có tệp tài liệu thật. Hãy tải giáo trình lên ở bước Tài liệu.")
-    return sl.suggest(docs, l.week, len(l.course.lessons) or l.course.weeks, l.title)
+    bounds = None
+    if scope.strip():
+        match = re.fullmatch(r"\s*([1-9][0-9]{0,4})(?:\s*[-–]\s*([1-9][0-9]{0,4}))?\s*", scope)
+        if not match: raise HTTPException(400, "Nhập một số hoặc khoảng, ví dụ 12–18")
+        bounds = int(match[1]), int(match[2] or match[1])
+        if bounds[1] < bounds[0] or bounds[1] - bounds[0] >= 24:
+            raise HTTPException(400, "Chọn tối đa 24 trang hoặc phần liên tiếp")
+    objectives = [str(o.get("text", "")) for o in l.course.outcomes or [] if o.get("id") in (l.outcome_ids or [])]
+    if ai_text.key(): ai_text._limit(user.id)
+    return sl.suggest(docs, l.week, len(l.course.lessons) or l.course.weeks, l.title, bounds, objectives, ai_text.ask_json if ai_text.key() else None)
 
 
 @app.get("/api/lessons/{lid}/slides.pptx")
@@ -666,7 +795,7 @@ def export_pptx(lid: str, user: m.User = Depends(teacher), db: Session = Depends
 # THU ÂM: lưu bản thu giọng giảng viên cho buổi học (thay bản cũ nếu có).
 @app.post("/api/lessons/{lid}/audio")
 def upload_audio(lid: str, file: UploadFile = File(...), user: m.User = Depends(teacher), db: Session = Depends(get_db)):
-    l = own_lesson(db, lid, user)
+    l = own_lesson(db, lid, user, lock=True)
     # Đúng quy trình: chỉ buổi đã duyệt (bước Duyệt) mới được thu âm
     if l.state not in ("da-duyet", "co-video", "da-dang") or not l.segments: raise HTTPException(400, "Chỉ thu âm được buổi đã soạn và đã duyệt")
     upload_size(file)
@@ -674,45 +803,64 @@ def upload_audio(lid: str, file: UploadFile = File(...), user: m.User = Depends(
     if ext not in (".webm", ".ogg", ".mp3", ".m4a", ".wav", ".mp4"): ext = ".webm"
     old = l.audio_path
     l.audio_path = storage.save(file.file, f"audio-{lid}-{uuid.uuid4().hex[:6]}{ext}"); db.commit()
-    if old: storage.delete(old)
+    if old and old != (l.live or {}).get("audioPath"): storage.delete(old)
     return s_lesson(l)
 
 
 @app.get("/api/lessons/{lid}/audio")
 def get_audio(lid: str, request: Request, user: m.User = Depends(current_user), db: Session = Depends(get_db)):
     l = db.get(m.Lesson, lid)
-    if not l or not l.audio_path or not storage.exists(l.audio_path): raise HTTPException(404, "Chưa có bản thu")
+    if not l: raise HTTPException(404, "Chưa có bản thu")
     # giảng viên chủ khóa nghe được mọi bản thu; học viên chỉ nghe buổi đã đăng của khóa đã xuất bản
     if user.role == "giang-vien":
         if l.course.instructor_id != user.id: raise HTTPException(404, "Chưa có bản thu")
     elif l.course.status != "da-xuat-ban" or l.live is None: raise HTTPException(404, "Chưa có bản thu")
-    return storage.serve(l.audio_path, request=request)
+    else: access.require_view(db, user, l.course, "Chưa có bản thu")
+    path = l.audio_path if user.role == "giang-vien" else l.live.get("audioPath")
+    if not path: raise HTTPException(404, "Chưa có bản thu")
+    response = storage.serve(path, request=request)
+    response.headers["Cache-Control"] = "private, no-cache"
+    return response
 
 
 @app.delete("/api/lessons/{lid}/audio")
 def delete_audio(lid: str, user: m.User = Depends(teacher), db: Session = Depends(get_db)):
-    l = own_lesson(db, lid, user)
-    storage.delete(l.audio_path)
+    l = own_lesson(db, lid, user, lock=True)
+    old = l.audio_path
     l.audio_path = None; db.commit()
+    if old and old != (l.live or {}).get("audioPath"): storage.delete(old)
     return s_lesson(l)
 
 
 @app.post("/api/courses/{cid}/publish")
-def publish(cid: str, only: str = "", user: m.User = Depends(teacher), db: Session = Depends(get_db)):
+def publish(cid: str, only: str = "", browser_fallback: bool = False, user: m.User = Depends(teacher), db: Session = Depends(get_db)):
     """Xuất bản: chỉ các buổi đã duyệt và có bài giảng; mỗi buổi nhận một ID clip.
     only = "id1,id2": chỉ đăng (lại) đúng các buổi này, các buổi đã duyệt khác giữ nguyên (dùng ở màn Rà soát học liệu)."""
     c = own_course(db, cid, user)
+    if c.access_mode not in access.MODES: raise HTTPException(400, "Hãy chọn ai được xem khóa học (Công khai hoặc Theo lớp) trước khi xuất bản")
     pick = {x for x in only.split(",") if x}
-    ready = [l for l in c.lessons if l.state in ("da-duyet", "co-video", "da-dang") and l.segments and (not pick or l.id in pick)]
+    lessons = db.scalars(select(m.Lesson).where(m.Lesson.course_id == c.id).order_by(m.Lesson.id).with_for_update().execution_options(populate_existing=True))
+    ready = [l for l in lessons if l.state in ("da-duyet", "co-video", "da-dang") and l.segments and (not pick or l.id in pick)]
     if not ready: raise HTTPException(400, "Chưa có buổi nào đã duyệt và có bài giảng")
+    for l in ready:
+        if not browser_fallback and l.slide_media and any(s.get("id") not in l.slide_media or l.slide_media[s["id"]]["script"] != lesson_media.signature(s) for s in l.segments):
+            raise HTTPException(409, f"Buổi {l.week} còn slide thiếu âm thanh hoặc cần thu lại")
+    obsolete = set()
     for l in ready:
         old_live = l.live
         l.state = "da-dang"
         l.live = snapshot(l)  # bản học viên sẽ xem
+        obsolete |= lesson_media.media_paths(None, old_live) - lesson_media.media_paths(l.slide_media, l.live)
+        old_audio = (old_live or {}).get("audioPath")
+        if old_audio and old_audio != l.audio_path: obsolete.add(old_audio)
+        old_video = (old_live or {}).get("videoPath")
+        if old_video and old_video not in {l.live.get("videoPath"), (l.video_job or {}).get("path")}: obsolete.add(old_video)
+        obsolete -= video_export.in_use(l)
         revise.after_publish(db, l, old_live)  # đăng lại bản mới: lưu mô tả thay đổi và báo cho học viên
         l.clip_id = l.clip_id or f"CLIP-{c.code.upper()}-{l.week:02d}"
     c.status = "da-xuat-ban"; c.step = "xuat-ban"; c.updated_at = today()
     db.commit()
+    for path in obsolete: storage.delete(path)
     return s_course(c)
 
 
@@ -754,6 +902,7 @@ def ask(body: QuestionIn, user: m.User = Depends(learner_only), db: Session = De
     c, l = db.get(m.Course, body.courseId), db.get(m.Lesson, body.lessonId)
     # Chỉ hỏi được ở buổi đã đăng của khóa đã xuất bản (giống điều kiện học viên xem được buổi đó)
     if not c or c.status != "da-xuat-ban" or not l or l.course_id != c.id or l.live is None: raise HTTPException(404, "Không tìm thấy buổi học")
+    access.require_view(db, user, c)
     text_ = body.text.strip()
     if not text_ or len(text_) > 2000: raise HTTPException(400, "Câu hỏi cần có nội dung (tối đa 2000 ký tự)")
     if body.timestampSec < 0: raise HTTPException(400, "Mốc thời gian không hợp lệ")
@@ -829,7 +978,7 @@ def load_demo(user: m.User = Depends(teacher), db: Session = Depends(get_db)):
         raise HTTPException(409, "Dữ liệu mẫu đang được tài khoản giảng viên khác dùng")
     _clear_demo(db, user, d)
     for c in d["courses"]:
-        course = m.Course(id=c["id"], code=c["code"], title=c["title"], audience=c["audience"], weeks=c["weeks"], status=c["status"], step=c["step"], instructor_id=user.id, outcomes=c["outcomes"], updated_at=c["updatedAt"], learners=c["learners"])
+        course = m.Course(id=c["id"], code=c["code"], title=c["title"], audience=c["audience"], weeks=c["weeks"], status=c["status"], step=c["step"], instructor_id=user.id, outcomes=c["outcomes"], updated_at=c["updatedAt"], learners=c["learners"], access_mode="cong-khai")
         for x in c["documents"]:
             course.documents.append(m.Document(id=x["id"], name=x["name"], kind=x["kind"], size_kb=x["sizeKb"], pages=x["pages"], uploaded_at=x["uploadedAt"], rights_confirmed=x["rightsConfirmed"]))
         for l in c["lessons"]:

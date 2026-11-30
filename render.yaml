@@ -16,3 +16,17 @@ services:
         value: mooc-files
       - key: SEED_DEMO_USERS
         value: "0"
+      # Gửi email nhắc lịch bằng Gmail qua Google Apps Script (xem HUONG-DAN-GUI-MAIL.md). Render free chặn cổng SMTP.
+      - key: GMAIL_SCRIPT_URL
+        sync: false
+      - key: GMAIL_SCRIPT_SECRET
+        sync: false
+      - key: MAIL_FROM_NAME
+        value: MOOC Trợ lý Giảng viên
+      - key: MAIL_DAILY_LIMIT
+        value: "100"
+      - key: APP_URL
+        sync: false
+      # Tùy chọn: chỉ cần khi dùng dịch vụ hẹn giờ ngoài gọi /api/cron/send-due
+      - key: CRON_SECRET
+        sync: false

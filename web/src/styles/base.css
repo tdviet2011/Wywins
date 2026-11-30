@@ -1,10 +1,10 @@
 *, *::before, *::after { box-sizing: border-box; }
 html, body, #root { height: 100%; }
-body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font-sans); font-size: 14px; line-height: 1.55; -webkit-font-smoothing: antialiased; }
+body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font-sans); font-size: var(--type-body); line-height: 1.6; -webkit-font-smoothing: antialiased; }
 h1, h2, h3, h4 { font-family: var(--font-serif); font-weight: 700; margin: 0; letter-spacing: -0.015em; color: var(--text); }
-h1 { font-size: 28px; line-height: 1.2; letter-spacing: -0.025em; }
-h2 { font-size: 17px; line-height: 1.3; }
-h3 { font-size: 15.5px; line-height: 1.35; }
+h1 { font-size: clamp(28px, 2.4vw, 32px); line-height: 1.2; letter-spacing: -0.025em; }
+h2 { font-size: var(--type-card); line-height: 1.3; }
+h3 { font-size: 19px; line-height: 1.35; }
 p { margin: 0; }
 a { color: inherit; text-decoration: none; }
 button, input, select, textarea { font: inherit; color: inherit; }
@@ -12,7 +12,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 :focus-visible { outline: 3px solid var(--teal-700); outline-offset: 2px; } /* viền tiêu điểm đậm, tương phản ≥ 3:1 trên nền sáng */
 .sidebar :focus-visible, .hero :focus-visible, .tp-hero:not(.light) :focus-visible, .auth :focus-visible { outline-color: var(--cyan-400); }
 .muted { color: var(--text-3); }
-.small { font-size: 12.5px; }
+.small { font-size: var(--type-small); }
 .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
 * { scrollbar-width: thin; scrollbar-color: #b8c8d8 transparent; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; } }

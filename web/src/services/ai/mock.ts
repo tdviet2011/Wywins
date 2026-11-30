@@ -1,10 +1,38 @@
 // Bản AI giả để chạy thử luồng: tạo lộ trình và khung bài trống từ thông tin khóa học, không gọi mô hình nào.
-import type { AiProviders } from './types';
+import type { AiProviders, RewriteMode } from './types';
+import type { Segment } from '@/types/domain';
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 /** Bản giả: tạo khung nháp để giảng viên điền, chưa phải nội dung do AI thật sinh ra. */
+const sentences = (t: string) => t.replace(/\s+/g, ' ').trim().split(/(?<=[.!?…])\s+/).filter(Boolean);
+const clip = (x: string, n: number) => (x.length <= n ? x : x.slice(0, n).replace(/\s+\S*$/, '') + '…');
+/** Bản giả theo quy tắc (không gọi mô hình): gọn hơn = cắt ngắn, dễ hiểu = tách câu, chi tiết = thêm câu dẫn. */
+function rewriteText(t: string, mode: RewriteMode): string {
+  const ss = sentences(t);
+  if (!ss.length) return t;
+  if (mode === 'gon') return ss.slice(0, Math.max(1, Math.ceil(ss.length * 0.6))).map((x) => clip(x, 120)).join(' ');
+  if (mode === 'de-hieu') return ss.map((x) => x.replace(/,\s+/g, '. ')).join(' ');
+  return ['Chúng ta cùng tìm hiểu kỹ ý này.', ...ss, 'Hãy ghi nhớ ý này trước khi sang phần tiếp theo.'].join(' ');
+}
+
 export const mockProviders: AiProviders = {
+  text: {
+    async rewriteBullets(bullets, mode) {
+      await wait(250);
+      return bullets.map((b) => (mode === 'gon' ? clip(b, 60) : mode === 'chi-tiet' && b.length < 40 ? `${b} (giải thích thêm trong lời giảng)` : b));
+    },
+    async rewriteTranscript(text, mode) { await wait(300); return rewriteText(text, mode); },
+    async splitSegment(seg: Segment) {
+      await wait(250);
+      const bl = seg.bullets.filter(Boolean);
+      const ss = sentences(seg.transcript);
+      if (bl.length <= 4 && ss.length <= 6) return [seg];
+      const parts = Math.max(Math.ceil(bl.length / 4), Math.ceil(ss.length / 5), 2);
+      const bPer = Math.ceil(bl.length / parts) || 1, sPer = Math.ceil(ss.length / parts) || 1;
+      return Array.from({ length: parts }, (_, i) => ({ ...seg, slideTitle: `${seg.slideTitle} (${i + 1}/${parts})`, bullets: bl.slice(i * bPer, (i + 1) * bPer), transcript: ss.slice(i * sPer, (i + 1) * sPer).join(' '), image: i === 0 ? seg.image : undefined }));
+    },
+  },
   documents: {
     async analyze({ documents, weeks }) {
       await wait(500);

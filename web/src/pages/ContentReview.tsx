@@ -72,6 +72,7 @@ function Inner({ course }: { course: Course }) {
   };
   // Duyệt buổi rồi đăng lại: lúc này học viên mới thấy bản mới và nhận thông báo cập nhật học liệu.
   const republish = async (lid: string) => {
+    if (!window.confirm('Đăng bản mới và thông báo các phần đã cập nhật cho học viên?')) return;
     setBusy(true);
     try { await api.patchLesson(lid, { state: 'da-duyet' }); await api.publish(course.id, [lid]); await refresh(); setMsg({ ok: true, text: 'Đã đăng lại. Học viên nhận thông báo cập nhật học liệu.' }); }
     catch (x) { setMsg({ ok: false, text: (x as Error).message }); }

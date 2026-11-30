@@ -7,8 +7,8 @@ export const estimateSec = (text: string) => Math.max(15, Math.round(text.trim()
 // Xếp mốc thời gian cho các slide: mỗi slide dài theo độ dài lời giảng, slide sau nối tiếp slide trước.
 export function layout(segments: Segment[]): { segments: Segment[]; durationSec: number } {
   let t = 0;
-  const out = segments.map((s) => { const d = estimateSec(s.transcript); const seg = { ...s, start: t, end: t + d }; t += d; return seg; });
-  return { segments: out, durationSec: t };
+  const out = segments.map((s) => { const d = s.estimatedDuration ?? estimateSec(s.transcript); const seg = { ...s, start: t, end: t + d }; t += d; return seg; });
+  return { segments: out, durationSec: Math.round(t) };
 }
 
 export const BLOOM: QuizItem['bloom'][] = ['Nhớ', 'Hiểu', 'Vận dụng', 'Phân tích', 'Đánh giá'];

@@ -9,6 +9,7 @@ RUN npx vite build
 
 # Bước 2: server Python + web đã build
 FROM python:3.12-slim
+RUN apt-get update && apt-get install -y --no-install-recommends ffmpeg fonts-dejavu-core && rm -rf /var/lib/apt/lists/*
 WORKDIR /app/server
 ENV PYTHONUNBUFFERED=1 WEB_DIST=/app/web-dist
 COPY server/requirements.txt ./

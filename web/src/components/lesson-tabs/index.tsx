@@ -7,6 +7,11 @@ import { useSearchParams } from 'react-router-dom';
 import { pollTab } from './PollTab';
 import type { Course, Lesson, Segment, User } from '@/types/domain';
 import { ConceptTab } from './ConceptTab';
+import { subtitleTab } from './SubtitleTab';
+import { notesTab } from './NotesTab';
+import { cardsTab } from './CardsTab';
+import { faqTab } from './FaqTab';
+import { TAB_EVENT } from './draft';
 
 /** Dữ liệu trình phát truyền xuống mỗi tab. */
 export interface LessonTabProps {
@@ -35,6 +40,10 @@ const TABS: LessonTab[] = [
   // CÁC TAB TÍNH NĂNG: mỗi tính năng thêm một dòng ở đây.
   { id: 'so-do', label: 'Sơ đồ kiến thức', render: (p) => <ConceptTab {...p} /> },
   pollTab, // Thăm dò nhanh (tn2-tham-do)
+  subtitleTab, // Phụ đề bấm để tua (2026-11-28)
+  notesTab, // Ghi chú cá nhân của học viên
+  cardsTab, // Flashcards cá nhân của học viên
+  faqTab, // FAQ ẩn danh do giảng viên biên soạn
 ];
 
 export function LessonTabs({ first, ...p }: LessonTabProps & { first: LessonTab }) {
@@ -44,6 +53,8 @@ export function LessonTabs({ first, ...p }: LessonTabProps & { first: LessonTab 
   const want = params.get('tab');
   const [on, setOn] = useState(want && tabs.some((x) => x.id === want) ? want : tabs[0].id);
   useEffect(() => { if (want && tabs.some((x) => x.id === want)) setOn(want); }, [want]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Các tab khác (ví dụ nút "Ghi chú" ở một dòng phụ đề) yêu cầu mở tab bằng sự kiện này.
+  useEffect(() => { const h = (e: Event) => setOn((e as CustomEvent<string>).detail); window.addEventListener(TAB_EVENT, h); return () => window.removeEventListener(TAB_EVENT, h); }, []);
   const cur = tabs.find((x) => x.id === on) ?? tabs[0];
   return (
     <div className="card lesson-tabs">

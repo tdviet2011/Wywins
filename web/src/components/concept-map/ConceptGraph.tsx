@@ -83,17 +83,23 @@ export function ConceptGraph({ map, selected, onSelect, label = 'Sơ đồ kiế
   const key = (id: string) => (e: KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onSelect(id); } };
   const name = (id: string) => map.nodes.find((n) => n.id === id)?.label ?? '';
   const box = useRef<HTMLDivElement>(null);
+  const [scale, setScale] = useState(1);
   const [wide, setWide] = useState(false);
   // Sơ đồ rộng hơn khung (màn hình hẹp): hiện dòng nhắc kéo ngang.
   useEffect(() => {
     const el = box.current; if (!el) return;
     const check = () => setWide(el.scrollWidth > el.clientWidth + 4);
     check(); const ro = new ResizeObserver(check); ro.observe(el); return () => ro.disconnect();
-  }, [width]);
+  }, [width, scale]);
   return (
     <>
-    <div className="cm-scroll" ref={box}>
-      <svg className="cm-svg" width={width} height={height} viewBox={`0 0 ${width} ${height}`} role="group" aria-label={label}>
+    <div className="cm-zoom flex gap-8 center wrap" role="group" aria-label="Thu phóng sơ đồ">
+      <button className="btn sm" disabled={scale <= .6} aria-label="Thu nhỏ sơ đồ" onClick={() => setScale(Math.max(.6, scale - .2))}>−</button>
+      <button className="btn sm" title="Về kích thước ban đầu" onClick={() => { setScale(1); box.current?.scrollTo(0, 0); }}>{Math.round(scale * 100)}%</button>
+      <button className="btn sm" disabled={scale >= 2} aria-label="Phóng to sơ đồ" onClick={() => setScale(Math.min(2, scale + .2))}>+</button>
+    </div>
+    <div className="cm-scroll" ref={box} tabIndex={0} aria-label="Vùng cuộn sơ đồ">
+      <svg className="cm-svg" width={Math.round(width * scale)} height={Math.round(height * scale)} viewBox={`0 0 ${width} ${height}`} role="group" aria-label={label}>
         <defs>
           <marker id="cm-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" className="cm-arrowhead" /></marker>
         </defs>
@@ -125,7 +131,7 @@ export function ConceptGraph({ map, selected, onSelect, label = 'Sơ đồ kiế
         })}
       </svg>
     </div>
-    {wide && <div className="small muted cm-wide">Kéo ngang trong khung để xem hết sơ đồ.</div>}
+    {wide && <div className="small muted cm-wide">Cuộn trong khung để xem phần còn lại.</div>}
     </>
   );
 }

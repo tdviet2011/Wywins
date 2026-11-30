@@ -10,6 +10,7 @@ import { useApp } from '@/services/store/AppStore';
 import { conceptsApi, type ConceptMap, type ConceptNode } from '@/services/api-concepts';
 import type { Lesson } from '@/types/domain';
 import { ConceptGraph } from './ConceptGraph';
+import { MathText } from '../MathText';
 import { ConceptMapView } from './ConceptMapView';
 import './concept-map.css';
 
@@ -127,7 +128,7 @@ export function ConceptMapEditor({ lesson, lessonDirty }: { lesson: Lesson; less
                 <div className="field"><label>Câu luyện tập (lấy từ quiz của buổi)</label>
                   {lesson.quiz.length === 0 ? <span className="small muted">Buổi này chưa có câu quiz.</span> : (
                     <div className="cme-quiz">{lesson.quiz.map((q, i) => (
-                      <label key={q.id}><input type="checkbox" checked={node.quizIdx.includes(i)} onChange={() => setNode({ quizIdx: node.quizIdx.includes(i) ? node.quizIdx.filter((x) => x !== i) : [...node.quizIdx, i].sort((a, b) => a - b) })} /><span>Câu {i + 1}. {q.question || '(chưa có nội dung)'}</span></label>
+                      <label key={q.id}><input type="checkbox" checked={node.quizIdx.includes(i)} onChange={() => setNode({ quizIdx: node.quizIdx.includes(i) ? node.quizIdx.filter((x) => x !== i) : [...node.quizIdx, i].sort((a, b) => a - b) })} /><span>Câu {i + 1}. <MathText text={q.question || '(chưa có nội dung)'} /></span></label>
                     ))}</div>
                   )}
                 </div>
